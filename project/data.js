@@ -573,12 +573,65 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 						"action": [
 							{
 								"type": "if",
-								"condition": "flag:taarikh==0",
+								"condition": "(flag:taarikh==0)",
 								"true": [
 									"现在还不能加点！",
 									{
 										"type": "continue",
 										"n": 1
+									}
+								]
+							},
+							{
+								"type": "choices",
+								"text": "\t[灭妖心得,scroll]神人灭妖的心得体会\n（点击进行加点）",
+								"choices": [
+									{
+										"text": "血怒",
+										"action": [
+											{
+												"type": "if",
+												"condition": "(flag:hasBloodRange!==1)",
+												"true": [
+													"\t[血怒（效果预览）]仅在玩家没有流血效果时可以使用，\n对玩家造成流血效果，持续10回合，每回合受到10点伤害；\n玩家结束流血状态前，造成的所有伤害提高33%。\n冷却时间：20回合。",
+													{
+														"type": "choices",
+														"text": "\t[血怒]是否加点",
+														"choices": [
+															{
+																"text": "是",
+																"need": "exp>=30",
+																"action": [
+																	{
+																		"type": "setValue",
+																		"name": "flag:exp",
+																		"operator": "-=",
+																		"value": "30"
+																	},
+																	{
+																		"type": "setValue",
+																		"name": "flag:hasBloodRange",
+																		"value": "1"
+																	}
+																]
+															},
+															{
+																"text": "否",
+																"action": [
+																	{
+																		"type": "continue",
+																		"n": 1
+																	}
+																]
+															}
+														]
+													}
+												],
+												"false": [
+													"\t[血怒]仅在玩家没有流血效果时可以使用，\n对玩家造成流血效果，持续10回合，每回合受到10点伤害；\n玩家结束流血状态前，造成的所有伤害提高33%。\n冷却时间：20回合。"
+												]
+											}
+										]
 									}
 								]
 							}
@@ -597,7 +650,7 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 										"text": "报劣质鞋之仇",
 										"icon": "charShoe",
 										"action": [
-											"那妖派鞋贩子，乘人之危，竟敢强买强卖劣质鞋，导致我足裂！\n\\d\r[red]既使我足裂，宁教他头全？\r\\d\n本人的足已经痊愈，是时候找到他报仇了！"
+											"那妖派鞋贩子，乘人之危，竟敢强买强卖劣质鞋，导致我足裂！\n\\d\r[red]既使我足裂，宁教他头全？\r\\d\n本人的足已经痊愈，${core.flags.taarikh ? \"但让这妖派奸商跑了！我总有一天要找到他。\" : \"是时候找到他报仇了！\"}"
 										]
 									}
 								]

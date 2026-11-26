@@ -12,10 +12,7 @@ main.floors.MT8=
     "images": [],
     "ratio": 1,
     "defaultGround": "grass2",
-    "firstArrive": [
-        "\t[神人]这是什么妖派臭水沟？",
-        "\t[神人]作者设计的路障也太刻意了吧！"
-    ],
+    "firstArrive": null,
     "eachArrive": [],
     "parallelDo": "",
     "events": {},
@@ -74,5 +71,13 @@ main.floors.MT8=
     [  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0],
     [  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0],
     [  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0]
-]
+],
+    "upFloor": [
+        3,
+        12
+    ],
+    "downFloor": [
+        0,
+        11
+    ]
 }

@@ -20,7 +20,8 @@ main.floors.MT10=
             "\t[神人]你这妖派奸商，可让我逮到你了！",
             "\t[神人]你卖我劣质鞋，让我足裂！",
             "\t[奸商,recluse]这位大侠，说话是要讲证据的。",
-            "\t[奸商,recluse]就和我的两位保镖慢慢“讨论”证据去吧！",
+            "\t[奸商,recluse]小的还有些生意要谈，恕我先走一步。",
+            "\t[奸商,recluse]就和我的两位保镖谈谈“证据”吧！",
             {
                 "type": "move",
                 "loc": [
@@ -99,9 +100,25 @@ main.floors.MT10=
                 "time": 200
             },
             {
+                "type": "setValue",
+                "name": "status:exp",
+                "operator": "+=",
+                "value": "20"
+            },
+            "获得 \\i[exp]+20 ！",
+            {
+                "type": "setValue",
+                "name": "flag:taarikh",
+                "operator": "+=",
+                "value": "1"
+            },
+            {
+                "type": "openShop",
+                "id": "antiDemonRecords"
+            },
+            {
                 "type": "win",
-                "reason": "感谢测试！",
-                "norank": 1
+                "reason": "感谢测试！"
             }
         ]
     },
@@ -153,5 +170,9 @@ main.floors.MT10=
 ],
     "fgmap": [
 
-]
+],
+    "downFloor": [
+        0,
+        6
+    ]
 }

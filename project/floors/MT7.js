@@ -88,5 +88,13 @@ main.floors.MT7=
 ],
     "fgmap": [
 
-]
+],
+    "upFloor": [
+        12,
+        11
+    ],
+    "downFloor": [
+        6,
+        12
+    ]
 }
