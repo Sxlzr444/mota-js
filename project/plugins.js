@@ -326,6 +326,11 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				if (!document.getElementById('debuffCol')) return false; 
 
 				// 状态栏流血文本
+				// 说明：此方法只负责“显示”，而录像检测等无头运行环境的 DOM 并不完整
+				// （例如 #hp 下面没有可用的子节点 / 子节点没有 appendChild）。
+				// 它是在 update 事件里被调用的，一旦抛异常，doAction 链就断了，
+				// 整个录像会卡死在第一次流血的时候，因此这里整体做异常保护。
+				try {
 				if (this.isBleeding()) {
 					let bleed_turns = Number.isFinite(this.turnsLeft) ? this.turnsLeft.toString() : "永久";
 					const BLEED_TURNS_TEXT = "流血 " + bleed_turns;
@@ -341,12 +346,18 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
        					bleedDamageLabel.style.display = "";
         				// setStatusBarInnerHTML('hp', ...) 会重写 #hp 内容，导致小字被摘掉，因此每次更新后重新接回数值文本末尾
         				let hpTextNode = core.statusBar.hp.children[0];
-        				if (hpTextNode && bleedDamageLabel.parentNode !== hpTextNode) hpTextNode.appendChild(bleedDamageLabel);
+        				// 无头环境（录像检测）下 children[0] 可能只是个文本占位对象，没有 appendChild，需要先判断
+        				if (hpTextNode && typeof hpTextNode.appendChild === 'function' && bleedDamageLabel.parentNode !== hpTextNode) hpTextNode.appendChild(bleedDamageLabel);
 						}
 					}
 					else {
 						if (core.statusBar.bleedNextDamage) core.statusBar.bleedNextDamage.style.display = "none"; // 不存在则不显示
 						core.setStatusBarInnerHTML("bleed", "" , "color: #FF8888");}
+				} catch (e) {
+					// 无头环境（录像检测）里 DOM 不完整时只跳过显示，不能影响游戏与录像
+					if (typeof console !== 'undefined' && console.warn) console.warn('流血状态栏显示失败（不影响游戏与录像）：' + (e && e.message));
+					return false;
+				}
 				return true;
 			}
 
@@ -359,6 +370,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				if (!this.isBleeding()) return false;
 
 				let ctx, x, y;
+				try {
 				if (core.flags.statusCanvas) {
 					if (core.domStyle.isVertical) {
 						ctx = core.dom.statusCanvasCtx;
@@ -386,6 +398,11 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				let textWidth = ctx.measureText(hpText).width;
 				core.ui.setFont(ctx, 'bold 11px Verdana');
 				core.ui.fillBoldText(ctx, "-" + core.formatBigNumber(this.nextTurnDealt), x + textWidth + 2, y - 8, '#FF8888');
+				} catch (e) {
+					// 无头环境（录像检测）里 canvas 上下文可能不完整，绘制失败不应影响游戏
+					if (typeof console !== 'undefined' && console.warn) console.warn('流血状态栏绘制失败（不影响游戏与录像）：' + (e && e.message));
+					return false;
+				}
 				return true;
 			}
 
