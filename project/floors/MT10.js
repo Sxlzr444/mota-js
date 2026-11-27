@@ -19,9 +19,10 @@ main.floors.MT10=
         "8,4": [
             "\t[神人]你这妖派奸商，可让我逮到你了！",
             "\t[神人]你卖我劣质鞋，让我足裂！",
-            "\t[奸商,recluse]这位大侠，说话是要讲证据的。",
-            "\t[奸商,recluse]小的还有些生意要谈，恕我先走一步。",
-            "\t[奸商,recluse]就和我的两位保镖谈谈“证据”吧！",
+            "\t[奸商,recluse]大侠息怒。做生意的人，最讲一个“信”字。\n以次充好，实乃商道大忌，小的万万不敢。只怕其中另有误会。",
+            "\t[奸商,recluse]敢问，大侠说小的卖劣质鞋，可有什么实打实的凭据？小的愿洗耳恭听。",
+            "\t[奸商,recluse]但可惜，小的还有几桩生意要谈，恕先行一步。",
+            "\t[奸商,recluse]大侠若有证据，不妨先与我的这两位护院，好生“论”一论！",
             {
                 "type": "move",
                 "loc": [
@@ -92,10 +93,6 @@ main.floors.MT10=
                 ]
             },
             {
-                "type": "hide",
-                "remove": true
-            },
-            {
                 "type": "sleep",
                 "time": 200
             },
@@ -114,11 +111,23 @@ main.floors.MT10=
             },
             {
                 "type": "openShop",
-                "id": "antiDemonRecords"
+                "id": "antiDemonRecords",
+                "open": true
             },
             {
-                "type": "win",
-                "reason": "感谢测试！"
+                "type": "setBlock",
+                "number": "upPortal",
+                "loc": [
+                    [
+                        8,
+                        0
+                    ]
+                ],
+                "time": 200
+            },
+            {
+                "type": "hide",
+                "remove": true
             }
         ]
     },

@@ -544,6 +544,11 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 		],
 		"startText": [
 			{
+				"type": "setValue",
+				"name": "flag:hasBloodRange",
+				"value": "0"
+			},
+			{
 				"type": "comment",
 				"text": "初始剧情"
 			},
@@ -573,7 +578,7 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 						"action": [
 							{
 								"type": "if",
-								"condition": "(flag:taarikh==0)",
+								"condition": "(flag:taarikh!==1)",
 								"true": [
 									"现在还不能加点！",
 									{
@@ -650,7 +655,7 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 										"text": "报劣质鞋之仇",
 										"icon": "charShoe",
 										"action": [
-											"那妖派鞋贩子，乘人之危，竟敢强买强卖劣质鞋，导致我足裂！\n\\d\r[red]既使我足裂，宁教他头全？\r\\d\n本人的足已经痊愈，${core.flags.taarikh ? \"但让这妖派奸商跑了！我总有一天要找到他。\" : \"是时候找到他报仇了！\"}"
+											"那妖派鞋贩子，乘人之危，竟敢强买强卖劣质鞋，导致我足裂！\n\\d\r[red]既使我足裂，宁教他头全？\r\\d\n本人的足已经痊愈，${core.flags.taarikh ? \"但让这妖派奸商跑了！我一定要找到他。\" : \"是时候找到他报仇了！\"}"
 										]
 									}
 								]
