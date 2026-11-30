@@ -142,6 +142,53 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 					}
 				]
 			}
+		],
+		"血怒": [
+			{
+				"type": "if",
+				"condition": "(core.plugin.bleed.isBleeding()==1)",
+				"true": [
+					{
+						"type": "playSound",
+						"name": "操作失败"
+					},
+					{
+						"type": "tip",
+						"text": "在流血状态下无法使用血怒"
+					},
+					{
+						"type": "break",
+						"n": 1
+					}
+				]
+			},
+			{
+				"type": "if",
+				"condition": "(flag:bloodRageCooldown>0)",
+				"true": [
+					{
+						"type": "playSound",
+						"name": "操作失败"
+					},
+					{
+						"type": "tip",
+						"text": "血怒冷却中，剩余${flag:bloodRageCooldown}回合"
+					},
+					{
+						"type": "break",
+						"n": 1
+					}
+				]
+			},
+			{
+				"type": "function",
+				"function": "function(){\ncore.plugin.bleed.add(10,10);\n}"
+			},
+			{
+				"type": "setValue",
+				"name": "flag:inBloodRage",
+				"value": "1"
+			}
 		]
 	}
 }

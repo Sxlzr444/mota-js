@@ -353,6 +353,17 @@ var functions_d6ad677b_427a_4623_b50f_a445a3b0ef8a =
 			let damage = damageInfo.damage;
 			// 当前战斗回合数，可用于战后所需的判定
 			let turn = damageInfo.turn;
+			let bloodRageCooldownTurns = damageInfo.bloodRageCooldownTurns || 0;
+
+			// 血怒结束后才开始冷却；只在真实战斗结算时写回冷却状态。
+			let bloodRageCooldown = core.getFlag('bloodRageCooldown', 0);
+			if (core.getFlag('inBloodRage', 0) == 1 && !core.plugin.bleed.isBleeding()) {
+				core.setFlag('inBloodRage', 0);
+				core.setFlag('bloodRageCooldown', Math.max(0, 30 - bloodRageCooldownTurns));
+			} else if (bloodRageCooldown > 0) {
+				core.setFlag('bloodRageCooldown', Math.max(0, bloodRageCooldown - bloodRageCooldownTurns));
+			}
+
 			// 判定是否致死
 			if (damage == null || damage >= core.status.hero.hp) {
 				core.status.hero.hp = 0;
@@ -963,6 +974,8 @@ var functions_d6ad677b_427a_4623_b50f_a445a3b0ef8a =
 
 			/** @property {number} 战斗中承受的非战斗额外伤害，包括流血伤害 */
 			let extraDamage = 0;
+			/** 血怒结束后，本场战斗中经过的冷却回合数。 */
+			let bloodRageCooldownTurns = 0;
 
 			/**
 			 * 应用dot效果（只操作 hero.bleed 这个模拟副本，不改动存档中的真实流血状态）  
@@ -1128,6 +1141,10 @@ var functions_d6ad677b_427a_4623_b50f_a445a3b0ef8a =
 					deal = minusP(deal, vampValue);
 				}
 
+				if (core.getFlag('inBloodRage', 0) == 1 && hero.bleed.isBleeding() && deal > 0) {
+					deal = Math.ceil(deal * 1.33);
+				}
+
 				return deal;
 			}
 
@@ -1143,6 +1160,7 @@ var functions_d6ad677b_427a_4623_b50f_a445a3b0ef8a =
 					"damage": Infinity,
 					"extraDealt": extraDamage,
 					"bleed": hero.bleed.logs,
+					"bloodRageCooldownTurns": 0,
 					"spireTurnDealt": (core.hasSpecial(mon.special, 5006)) ? spireTurnDealt : void 0,
 				};
 			}
@@ -1249,6 +1267,7 @@ var functions_d6ad677b_427a_4623_b50f_a445a3b0ef8a =
 				turn += 1;
 				Object.assign(heroInTurn, heroInCombat);
 				Object.assign(monInTurn, monInCombat);
+				let bloodRageActiveThisTurn = core.getFlag('inBloodRage', 0) == 1 && hero.bleed.isBleeding();
 
 				/** @type {number} 嗜血怪物于回合中获取的临时属性，数值等同于本回合玩家受到的流血伤害。 */
 				let vampValue = hero.bleed.nextTurnDealt ?? 0;
@@ -1275,6 +1294,9 @@ var functions_d6ad677b_427a_4623_b50f_a445a3b0ef8a =
 
 				// 玩家攻击后，令玩家受到dot伤害；流血状态的推进只发生在 hero.bleed 副本上
 				applyExtraDamage();
+				if (!bloodRageActiveThisTurn) {
+					bloodRageCooldownTurns += 1;
+				}
 
 				// 怪物被击败时：
 				// 结算怪物死亡/脱战/重生等效果
@@ -1342,6 +1364,7 @@ var functions_d6ad677b_427a_4623_b50f_a445a3b0ef8a =
 					: twinActived!==true ? true : false,
 				"extraDealt": extraDamage,				
 				"bleed": hero.bleed.logs,
+				"bloodRageCooldownTurns": bloodRageCooldownTurns,
 				"spireTurnDealt": (core.hasSpecial(mon.special, 5006)) ? spireTurnDealt : void 0,
 			};
 		}

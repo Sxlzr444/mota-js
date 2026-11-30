@@ -243,5 +243,6 @@ var maps_90f36752_8815_4be8_b32b_d7fad1d0542e =
 	"345": {"cls":"enemys","id":"glueMon"},
 	"346": {"cls":"enemy48","id":"arrowGuard"},
 	"347": {"cls":"enemy48","id":"DireGuard"},
+	"10176": {"cls":"tileset","id":"X10176","canPass":true},
 	"60000": {"cls":"tileset","id":"X60000","canPass":true}
 }
