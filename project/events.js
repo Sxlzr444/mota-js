@@ -182,12 +182,16 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 			},
 			{
 				"type": "function",
-				"function": "function(){\ncore.plugin.bleed.add(10,10);\n}"
+				"function": "function(){\ncore.plugin.bleed.add(core.values.bloodRageParams.bleedTurns, core.values.bloodRageParams.bleedPerTurn);\n}"
 			},
 			{
 				"type": "setValue",
 				"name": "flag:inBloodRage",
 				"value": "1"
+			},
+			{
+				"type": "playSound",
+				"name": "attack.mp3"
 			}
 		]
 	}

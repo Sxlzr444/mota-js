@@ -524,6 +524,35 @@ var data_comment_c456ea59_6018_45ef_8bcc_211a24c627dc = {
 					"_type": "textarea",
 					"_docs": "楼层切换时间",
 					"_data": "默认楼层切换时间；当楼层切换没有显式设置时间时将用此值；可以被用户在系统设置内手动修改"
+				},
+				"bloodRageParams": {
+					"_type": "object",
+					"_data": {
+						"perAttackRaise": {
+							"_leaf": true,
+							"_type": "textarea",
+							"_docs": "血怒提升的伤害比例（%）",
+							"_data": "每1点为1个百分点，取值100为提升100%玩家造成的伤害"
+						},
+						"bleedTurns": {
+							"_leaf": true,
+							"_type": "textarea",
+							"_docs": "流血回合数",
+							"_data": "血怒造成的流血效果持续回合数"
+						},
+						"bleedPerTurn": {
+							"_leaf": true,
+							"_type": "textarea",
+							"_docs": "流血伤害",
+							"_data": "血怒造成的每回合流血伤害点数"
+						},
+						"cooldown": {
+							"_leaf": true,
+							"_type": "textarea",
+							"_docs": "冷却回合数",
+							"_data": "血怒的冷却回合数，从血怒开启后，并且流血效果结束时开始冷却"
+						},
+					}
 				}
 			}
 		},

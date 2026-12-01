@@ -600,7 +600,7 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 												"type": "if",
 												"condition": "(flag:hasBloodRange!==1)",
 												"true": [
-													"\t[血怒（效果预览）]仅在玩家没有流血效果时可以使用，\n对玩家造成流血效果，持续10回合，每回合受到10点伤害；\n玩家结束流血状态前，造成的所有伤害提高33%。\n冷却时间：30回合。",
+													"\t[血怒（效果预览）]仅在玩家没有流血效果时可以使用，\n对玩家造成流血效果，持续${core.values.bloodRageParams.bleedTurns}回合，每回合受到${core.values.bloodRageParams.bleedPerTurn}点伤害；\n玩家结束流血状态前，造成的所有伤害提高${core.values.bloodRageParams.perAttackRaise}%。\n冷却时间：${core.values.bloodRageParams.cooldown}回合。",
 													{
 														"type": "choices",
 														"text": "\t[血怒]是否加点",
@@ -635,7 +635,7 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 													}
 												],
 												"false": [
-													"\t[血怒]仅在玩家没有流血效果时可以使用，\n对玩家造成流血效果，持续10回合，每回合受到10点伤害；\n玩家结束流血状态前，造成的所有伤害提高33%。\n冷却时间：30回合。"
+													"\t[血怒]仅在玩家没有流血效果时可以使用，\n对玩家造成流血效果，持续${core.values.bloodRageParams.bleedTurns}回合，每回合受到${core.values.bloodRageParams.bleedPerTurn}点伤害；\n玩家结束流血状态前，造成的所有伤害提高${core.values.bloodRageParams.perAttackRaise}%。\n冷却时间：${core.values.bloodRageParams.cooldown}回合。"
 												]
 											}
 										]
@@ -726,7 +726,13 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 		"animateSpeed": 300,
 		"moveSpeed": 100,
 		"statusCanvasRowsOnMobile": 3,
-		"floorChangeTime": 100
+		"floorChangeTime": 100,
+		"bloodRageParams": {
+			"perAttackRaise": 33,
+			"bleedTurns": 10,
+			"bleedPerTurn": 10,
+			"cooldown": 30
+		}
 	},
 	"flags": {
 		"statusBarItems": [

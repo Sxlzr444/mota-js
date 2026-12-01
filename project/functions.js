@@ -348,20 +348,36 @@ var functions_d6ad677b_427a_4623_b50f_a445a3b0ef8a =
 			*/
 			let monHpLeft = damageInfo.monHpLeft;
 
-			//console.log(monHpLeft); 
 			// 战斗伤害
 			let damage = damageInfo.damage;
+
 			// 当前战斗回合数，可用于战后所需的判定
 			let turn = damageInfo.turn;
-			let bloodRageCooldownTurns = damageInfo.bloodRageCooldownTurns || 0;
 
 			// 血怒结束后才开始冷却；只在真实战斗结算时写回冷却状态。
-			let bloodRageCooldown = core.getFlag('bloodRageCooldown', 0);
+			/**
+ 			  * @type {Object}
+ 			  * @property {number} max 游戏设置的冷却回合数，等于 core.values.bloodRageParams.cooldown
+ 			  * @property {number} passedInBattle 战斗中退出血怒后经过的回合数
+ 			  * @property {number} beforeBattle 战前血怒剩余的回合数
+ 			*/
+			let bloodRageCooldown = {
+				max : core.values.bloodRageParams.cooldown ?? Infinity,
+				passedInBattle : damageInfo.bloodRageCooldownTurns || 0,
+				beforeBattle : core.getFlag('bloodRageCooldown', 0),
+			}
+			
+			// 如果战前激活了血怒效果且流血状态在战斗中结束（即战后不处于流血状态）。
 			if (core.getFlag('inBloodRage', 0) == 1 && !core.plugin.bleed.isBleeding()) {
+				// 退出血怒状态
 				core.setFlag('inBloodRage', 0);
-				core.setFlag('bloodRageCooldown', Math.max(0, 30 - bloodRageCooldownTurns));
-			} else if (bloodRageCooldown > 0) {
-				core.setFlag('bloodRageCooldown', Math.max(0, bloodRageCooldown - bloodRageCooldownTurns));
+				// 设置战后剩余的冷却回合数：技能的回合数 - 战斗中退出血怒后经过的回合数
+				core.setFlag('bloodRageCooldown', Math.max(0, bloodRageCooldown.max - bloodRageCooldown.passedInBattle));
+			} 
+			// 如果战前血怒已经在冷却期
+			else if (bloodRageCooldown.beforeBattle > 0) {
+				// 设置战后剩余的冷却回合数：战前剩余的回合数 - 战斗中退出血怒后经过的回合数
+				core.setFlag('bloodRageCooldown', Math.max(0, bloodRageCooldown.beforeBattle - bloodRageCooldown.passedInBattle));
 			}
 
 			// 判定是否致死
@@ -1142,7 +1158,7 @@ var functions_d6ad677b_427a_4623_b50f_a445a3b0ef8a =
 				}
 
 				if (core.getFlag('inBloodRage', 0) == 1 && hero.bleed.isBleeding() && deal > 0) {
-					deal = Math.ceil(deal * 1.33);
+					deal = Math.ceil(deal * (1 + core.values.bloodRageParams.perAttackRaise / 100));
 				}
 
 				return deal;
