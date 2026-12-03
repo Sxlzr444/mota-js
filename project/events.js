@@ -164,7 +164,7 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 			},
 			{
 				"type": "if",
-				"condition": "(flag:bloodRageCooldown>0)",
+				"condition": "(flag:bloodRageCD>0)",
 				"true": [
 					{
 						"type": "playSound",
@@ -172,7 +172,7 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 					},
 					{
 						"type": "tip",
-						"text": "血怒冷却中，剩余${flag:bloodRageCooldown}回合"
+						"text": "血怒冷却中，剩余${flag:bloodRageCD}回合"
 					},
 					{
 						"type": "break",
