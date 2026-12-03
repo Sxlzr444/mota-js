@@ -36,7 +36,13 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 			"house_red_128.png",
 			"house_blue_128.png",
 			"autotile2.png",
-			"obstacle1_9.png"
+			"obstacle1_9.png",
+			"room6.png",
+			"room5.png",
+			"room4.png",
+			"room3.png",
+			"room2.png",
+			"room1.png"
 		],
 		"tilesets48": [
 			"obstacle1_9.png"
