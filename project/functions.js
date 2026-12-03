@@ -692,8 +692,8 @@ var functions_d6ad677b_427a_4623_b50f_a445a3b0ef8a =
 					/** 尖刺每回合造成的流血伤害，由怪物和玩家属性经过 getDamageInfo 动态计算 */
     				let dealt = info && info.spireTurnDealt; 
 					dealt = colour(dealt, "#aa1111");
-					/** 尖刺造成的流血回合数，从怪物属性 enemy.spireTurns 中读取 */
-    				let turns = enemy.spireTurns ?? enemy.value ?? 0;
+					/** 尖刺造成的流血回合数，仅从 enemy.spireTurns 读取，未配置时视为 0（不再回落到 value） */
+    				let turns = enemy.spireTurns ?? 0;
 				    return "战斗后怪物对玩家造成" + turns + "回合的流血伤害，每回合造成" + dealt + "点伤害（等同于怪物1回合对玩家造成的伤害）。";}, "#a0522d"],
 				[5007, "穿刺", function (enemy) { return "怪物无视玩家" + (enemy.piece ?? enemy.value ?? 0) + "%的防御力（结果向下取整）。"; }, "#3838f1"],
 				[11001, "扣税", function (enemy) { return "经过怪物周围" + (enemy.zoneSquare ? "九宫格" : "十字") + "时需要缴纳" + (enemy.tax ?? 10) + "金币，同时怪物后退一格，如无法缴纳则你死亡。"; }, "#ffdd55"],
@@ -962,7 +962,7 @@ var functions_d6ad677b_427a_4623_b50f_a445a3b0ef8a =
 			/** 怪物对勇士造成的总伤害（返回值）。 */
 			let damage = 0;
 			/** 战前额外伤害，用于旧版伤害信息返回字段。 */
-			let initDealt = 0;
+			let initDealt = 0, spireTurnDealt = 0; // spireTurnDealt：尖刺每回合流血伤害，须声明在“无敌”分支之前，供其提前返回时安全引用
 			/** 总战斗回合数（返回值）。 */
 			let turn = 0;
 			/** 玩家连续无法破防的回合数。 */
@@ -1230,8 +1230,8 @@ var functions_d6ad677b_427a_4623_b50f_a445a3b0ef8a =
 			*/
 
 			// 怪物技能——尖刺：调用先攻造成的伤害作为流血的每回合伤害
-			/** 尖刺的回合伤害，初始为 0 */
-			let spireTurnDealt = 0;
+			// 注意：spireTurnDealt 已在函数开头与 initDealt 一同声明（值为 0），此处不可重复声明，
+			// 否则上面的“无敌”分支提前返回时会读到尚未初始化的变量，抛出 TDZ 错误。
 
 			// 怪物技能——先攻：在勇士第一次攻击前结算。
 			if (core.hasSpecial(mon.special, 1)) {
