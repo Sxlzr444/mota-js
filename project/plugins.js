@@ -6,6 +6,86 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 		}
 	},
 
+    /**
+     * 长文本关键字插件
+     * 用法：
+     *   1. 文本里直接写 {{关键字}}（道具描述、事件文本、商店文本等凡经过 core.replaceText 的地方都会替换）；
+     *   2. 代码里用 core.getText('关键字') 取值；
+     *   3. 需要处理整段模板时用 core.plugin.text.render(str)。
+     */
+    "text": function () {
+        if (this.text) return; // 已挂载则跳过，避免重复包装 core.replaceText
+
+        /**
+         * 关键字表：值可以是字符串，也可以是返回字符串的函数。
+         * 写成函数时每次取用都会重新求值，可跟随 core.values / 存档状态变化。
+         */
+        const TEXT_KEYWORDS = {
+            "血怒说明": function () {
+                let params = core.values.bloodRageParams;
+                return "仅在玩家没有流血效果时可以使用，\n"
+                    + "对玩家造成流血效果，持续" + params.bleedTurns + "回合，每回合受到" + params.bleedPerTurn + "点伤害；\n"
+                    + "玩家结束流血状态前，造成的所有伤害提高" + params.perAttackRaise + "%。\n"
+                    + "冷却时间：" + params.cooldown + "回合。";
+            },
+        };
+
+        /** 取单个关键字的值，未定义返回 null */
+        let resolveKeyword = function (keyword) {
+            let value = TEXT_KEYWORDS[keyword];
+            if (value instanceof Function) {
+                try {
+                    value = value();
+                } catch (e) {
+                    console.error(e);
+                    value = null;
+                }
+            }
+            return typeof value === "string" ? value : null;
+        };
+
+        /** 展开文本中所有 {{关键字}}，允许值里再嵌关键字，最多 5 层 */
+        let renderText = function (text, depth) {
+            if (typeof text !== "string" || text.indexOf("{{") < 0) return text;
+            if (depth == null) depth = 0;
+			/** 关键字嵌套解析层数限制 */
+			const DEPTH_LIMIT = 5;
+            if (depth >= DEPTH_LIMIT) return text;
+            let result = text.replace(/\{\{([^{}]+?)\}\}/g, function (match, keyword) {
+                let value = resolveKeyword(keyword.trim());
+                return value == null ? match : value;
+            });
+			// 递归展开该关键字内部文本中包括的其他关键字
+			// 如果没有变化则不再递归，返回结果
+            return result === text ? text : renderText(result, depth + 1);
+        };
+
+        this.text = {
+			/** 已有关键字列表 */
+            keywords: TEXT_KEYWORDS,
+			/** 取单个关键字的值，未定义返回 null */
+            get: resolveKeyword,
+			/** 展开关键字 */
+            render: renderText,
+            /** 运行期追加或覆盖关键字 */
+            define: function (keyword, value) {
+                TEXT_KEYWORDS[keyword] = value;
+            },
+        };
+
+        /** 代码里的短写法；未定义时原样返回 {{关键字}}，便于发现漏配 */
+        this.getText = function (keyword) {
+            let value = resolveKeyword(keyword);
+            return value == null ? "{{" + keyword + "}}" : value;
+        };
+
+        // 让所有走 core.replaceText 的文本都支持 {{关键字}}（原逻辑仍是先算 ${...}，再展开关键字）
+        let originalReplaceText = core.replaceText;
+        core.replaceText = function (text, prefix) {
+            return renderText(originalReplaceText.call(core, text, prefix));
+        };
+    },
+
     "_discarded_bleed": function () { return false;
 		/**
 		 * 一条流血效果的记录
@@ -410,19 +490,8 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 
 	this.bleed = new Bleed(null);
 	
-
-	(
-		/** 在游戏开始前注册流血效果的状态栏显示功能  
-		 * 请勿调用此函数，因为 bleed 对象根本没有这个方法，会报错！  
-		 * function外部的括号，包括上面那行单独的括号也不要删除，否则报错！
-		 * @returns {undefined}
-		 */	
-		function assignHtmlElement(){
-		/** 生命数值右上角的小字：下一回合将受到的流血伤害。
-		 * 不写死坐标，也不直接挂到 #statusBar 上：#hp 所在的行会随状态栏显示项、横竖屏、缩放而重排，
-		 * 因此这里只创建并登记节点，由 updateStatusBar 把它挂进 #hp 的数值文本节点内部，
-		 * 让文本流（vertical-align: super）决定它相对数值的右上角位置。
-		 */
+	// 在游戏开始前注册流血效果的状态栏显示功能
+	assignHtmlElement: {
 		if (document.getElementById('hp') && !core.statusBar.bleedNextDamage) {
 			let damageLabel = document.createElement('span');
 			damageLabel.id = 'bleedNextDamage';
@@ -447,8 +516,8 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 		// 将流血效果显示的文字选择登记在 debuff 一行中
     	document.getElementById('debuffCol').appendChild(assignee);
 		// 实施登记
-    	core.statusBar.bleed = assignee;      		
-	})();
+    	core.statusBar.bleed = assignee;    
+	}
 
 	// 另起一行显示流血的写法，现禁用
 	if (false) {
