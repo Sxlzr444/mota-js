@@ -51,7 +51,7 @@ main.floors.Gate=
         },
         {
             "type": "moveHero",
-            "time": 350,
+            "time": 300,
             "steps": [
                 "up:8"
             ]
@@ -84,6 +84,28 @@ main.floors.Gate=
             "name": "商店"
         },
         "\t[城门守卫,yellowKnight]算你识相，速速进去！莫堵了城门。",
+        {
+            "type": "setValue",
+            "name": "flag:shoeSeller",
+            "value": "1"
+        },
+        {
+            "type": "setValue",
+            "name": "flag:shiromori",
+            "value": "1"
+        },
+        {
+            "type": "setValue",
+            "name": "status:exp",
+            "operator": "+=",
+            "value": "20"
+        },
+        "获得 \\i[exp]+20 ！",
+        {
+            "type": "openShop",
+            "id": "antiDemonRecords",
+            "open": true
+        },
         {
             "type": "autoSave"
         }

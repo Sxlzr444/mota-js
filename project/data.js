@@ -586,7 +586,7 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 						"action": [
 							{
 								"type": "if",
-								"condition": "(flag:taarikh!==1)",
+								"condition": "(!flag:shoeSeller)",
 								"true": [
 									"现在还不能加点！",
 									{
@@ -606,7 +606,7 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 												"type": "if",
 												"condition": "(flag:hasBloodRange!==1)",
 												"true": [
-													"\t[血怒（效果预览）]仅在玩家没有流血效果时可以使用，\n对玩家造成流血效果，持续${core.values.bloodRageParams.bleedTurns}回合，每回合受到${core.values.bloodRageParams.bleedPerTurn}点伤害；\n玩家结束流血状态前，造成的所有伤害提高${core.values.bloodRageParams.perAttackRaise}%。\n冷却时间：${core.values.bloodRageParams.cooldown}回合。",
+													"\t[血怒（效果预览）]{{血怒说明}}",
 													{
 														"type": "choices",
 														"text": "\t[血怒]是否加点",
@@ -625,6 +625,11 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 																		"type": "setValue",
 																		"name": "flag:hasBloodRange",
 																		"value": "1"
+																	},
+																	{
+																		"type": "setValue",
+																		"name": "item:bloodRage",
+																		"value": "1"
 																	}
 																]
 															},
@@ -641,7 +646,7 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 													}
 												],
 												"false": [
-													"\t[血怒]仅在玩家没有流血效果时可以使用，\n对玩家造成流血效果，持续${core.values.bloodRageParams.bleedTurns}回合，每回合受到${core.values.bloodRageParams.bleedPerTurn}点伤害；\n玩家结束流血状态前，造成的所有伤害提高${core.values.bloodRageParams.perAttackRaise}%。\n冷却时间：${core.values.bloodRageParams.cooldown}回合。"
+													"\t[血怒]{{血怒说明}}"
 												]
 											}
 										]
@@ -663,7 +668,16 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 										"text": "报劣质鞋之仇",
 										"icon": "charShoe",
 										"action": [
-											"那妖派鞋贩子，乘人之危，竟敢强买强卖劣质鞋，导致我足裂！\n\\d\r[red]既使我足裂，宁教他头全？\r\\d\n本人的足已经痊愈，${flag:taarikh ? \"但让这妖派奸商跑了！我一定要找到他。\" : \"是时候找到他报仇了！\"}"
+											"那妖派鞋贩子，乘人之危，竟敢强买强卖劣质鞋，导致我足裂！\n\\d\r[red]既使我足裂，宁教他头全？\r\\d\n本人的足已经痊愈，${flag:shoeSeller ? \"但让这妖派奸商跑了！我一定要找到他。\" : \"是时候找到他报仇了！\"}"
+										]
+									},
+									{
+										"text": "对抗强盗雷郡守",
+										"icon": "coin",
+										"need": "flag:shiromori",
+										"condition": "flag:shiromori",
+										"action": [
+											"妖派雷郡守，钻钱眼里了！上任未久，便巧立名目敛财。\n修个破井盖，能收这么多税？\n差役也跟着狐假虎威，吃拿卡要，都是一群强盗！\n人在屋檐下，我神人暂且交了十五文\"通行税\"，还自称了一声\"小人\"。\n这声\"小人\"，我迟早要他还回来！"
 										]
 									}
 								]

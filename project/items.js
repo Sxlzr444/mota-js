@@ -560,5 +560,18 @@ var items_296f5d02_12fd_4166_a7c1_b5e830c9ee3a =
 		"cls": "items",
 		"name": "新物品",
 		"canUseItemEffect": "true"
+	},
+	"bloodRage": {
+		"cls": "constants",
+		"name": "血怒",
+		"canUseItemEffect": "true",
+		"useItemEffect": "",
+		"text": "{{血怒说明}}",
+		"useItemEvent": [
+			{
+				"type": "insert",
+				"name": "血怒"
+			}
+		]
 	}
 }

@@ -243,6 +243,7 @@ var maps_90f36752_8815_4be8_b32b_d7fad1d0542e =
 	"345": {"cls":"enemys","id":"glueMon"},
 	"346": {"cls":"enemy48","id":"arrowGuard"},
 	"347": {"cls":"enemy48","id":"DireGuard"},
+	"348": {"cls":"items","id":"bloodRage"},
 	"10152": {"cls":"tileset","id":"X10152","canPass":true},
 	"10153": {"cls":"tileset","id":"X10153","canPass":true},
 	"10154": {"cls":"tileset","id":"X10154","canPass":true},

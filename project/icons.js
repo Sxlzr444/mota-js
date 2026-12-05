@@ -278,7 +278,8 @@ var icons_4665ee12_3a1f_44a4_bea3_0fccba634dc1 =
 		"I340": 38,
 		"I341": 39,
 		"iodineBottle": 63,
-		"scroll": 7
+		"scroll": 7,
+		"bloodRage": 64
 	},
 	"autotile": {
 		"autotile": 0,

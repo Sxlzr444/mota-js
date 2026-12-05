@@ -97,24 +97,6 @@ main.floors.MT10=
                 "time": 200
             },
             {
-                "type": "setValue",
-                "name": "status:exp",
-                "operator": "+=",
-                "value": "20"
-            },
-            "获得 \\i[exp]+20 ！",
-            {
-                "type": "setValue",
-                "name": "flag:taarikh",
-                "operator": "+=",
-                "value": "1"
-            },
-            {
-                "type": "openShop",
-                "id": "antiDemonRecords",
-                "open": true
-            },
-            {
                 "type": "setBlock",
                 "number": "upPortal",
                 "loc": [
@@ -129,6 +111,7 @@ main.floors.MT10=
                 "type": "hide",
                 "remove": true
             },
+            "\t[神人]（快追！别让这妖派跑了）",
             {
                 "type": "autoSave"
             }
