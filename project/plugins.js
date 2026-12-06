@@ -632,7 +632,10 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 
                 let img = document.createElement('img');
                 img.className = 'skillIcon';
-                img.src = getIconSrc(cfg.icon) || '';
+                // 素材可能尚未加载完成，此时 getIconSrc 返回 null，
+                // 留待 refresh 时重试补上（iconCache 只缓存成功结果）
+                let iconSrc = getIconSrc(cfg.icon);
+                img.src = iconSrc || '';
                 img.alt = cfg.id;
 
                 // 冷却遮罩：高度按 剩余/总冷却 的比例自上而下覆盖
@@ -648,7 +651,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
                 cell.appendChild(num);
                 bar.appendChild(cell);
 
-                cells[cfg.id] = { cell: cell, img: img, mask: mask, num: num };
+                cells[cfg.id] = { cell: cell, img: img, mask: mask, num: num, iconReady: !!iconSrc };
 
                 // 点击使用技能
                 cell.onclick = function (e) {
@@ -686,6 +689,17 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
                         return;
                     }
                     one.cell.style.display = '';
+
+                    // 图标 src 补赋值：mount 可能早于素材加载完成而拿到空 src，
+                    // iconCache 只缓存成功结果，这里重试即可自动补上图标。
+                    // 用 cells 里的标记判断，不回读 DOM 属性，避免不同环境下行为差异。
+                    if (!one.iconReady) {
+                        let src = getIconSrc(cfg.icon);
+                        if (src) {
+                            one.img.src = src;
+                            one.iconReady = true;
+                        }
+                    }
 
                     let cd = Math.max(0, Number(cfg.cooldown()) || 0);
                     let max = Math.max(1, Number(cfg.maxCooldown()) || 1);
