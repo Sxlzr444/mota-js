@@ -505,3 +505,84 @@ p#name {
 .anti-aliasing {
     image-rendering: pixelated;
 }
+
+/* ===== 技能栏 ===== */
+/* 容器挂在 #skillCol 内，不带 status/statusLabel/tools 类，避免被 resize 逻辑统计 */
+#skillBar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+    height: 100%;
+}
+
+.skillCell {
+    position: relative;
+    box-sizing: border-box;
+    overflow: hidden;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 3px;
+    background-color: rgba(0, 0, 0, 0.35);
+    user-select: none;
+}
+
+.skillCell:hover {
+    border-color: #ffffff;
+}
+
+/* 用 #skillBar 抬高特异性：引擎的 .status img（0,1,1）会给图标加 max-height:1.6em 和 width:auto，
+   纯类选择器 .skillIcon（0,1,0）压不过它，必须显式覆盖，否则图标会被压得比选取框小 */
+#skillBar .skillIcon {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    /* 像素风素材放大时保持硬边 */
+    image-rendering: pixelated;
+}
+
+/* 冷却中：图标置灰 */
+#skillBar .skillCell.skillCooling .skillIcon {
+    filter: grayscale(1) brightness(0.7);
+}
+
+/* 冷却遮罩：自上而下覆盖，高度由脚本按 剩余/总冷却 设置 */
+.skillCdMask {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 0;
+    background-color: rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+}
+
+/* 剩余冷却回合数 */
+/* 用 #skillBar 抬高特异性：引擎的 #statusBar span（1,0,1）会把 display 改成 inline、
+   并用 font 简写把 font-style 重置为 italic，纯类选择器 .skillCdNum（0,1,0）压不过它 */
+#skillBar .skillCdNum {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-style: normal;
+    font-weight: bold;
+    font-family: Verdana, sans-serif;
+    line-height: 1;
+    /* 黑描边保证在图标上可读，与状态栏文字风格一致 */
+    text-shadow: #000 1px 0 0, #000 0 1px 0, #000 -1px 0 0, #000 0 -1px 0;
+    pointer-events: none;
+}
+
+/* 生效中：高亮描边 */
+#skillBar .skillCell.skillActive {
+    border-color: #ff5555;
+    box-shadow: 0 0 0 1px #ff5555 inset;
+}

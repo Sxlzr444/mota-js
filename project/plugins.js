@@ -528,9 +528,242 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 	document.getElementById('statusBar').insertBefore(displayee, document.getElementById('statusCanvas'));
 	// 在 setStatusBarInnerHTML 注册 bleed 类别
 	core.statusBar.bleed = document.getElementById('bleed');
-	} 
+	}
 
 	},
+
+    /**
+     * 技能栏插件
+     * 复用引擎自带的「技能」状态行（#skillCol），把它原本只显示 flag:skillName 的文字
+     * 换成可点击的技能图标 + 冷却回合数。
+     *
+     * 之所以复用 #skillCol 而不是新建一行：control._resize_status 用
+     * statusHeight = (core._HEIGHT_ - 4) / count * 32 * scale * 0.8 计算每一行的行高，
+     * statusBar 的字号也由 count 决定。新增一个 .status 行会让所有属性行等比变矮、字号缩小；
+     * 而 #skillCol 本来就已经计入 count，占着同样高度却只显示一个「无」字，
+     * 复用它对其他状态栏的行高、字号、显示与否完全没有影响。
+     *
+     * 新增技能只需要往 SKILL_LIST 里加一条配置。
+     */
+    "skillBar": function () {
+        /**
+         * 技能表：每一项是一个技能的配置。
+         * @typedef {Object} skillConfig
+         * @property {string} id      技能 id，同时作为道具 id 传给 core.useItem
+         * @property {string} icon    core.material.icons.items 里的图标名
+         * @property {Function} cooldown     返回剩余冷却回合数
+         * @property {Function} maxCooldown  返回总冷却回合数，用作遮罩比例的分母
+         * @property {Function} active       返回是否正处于生效中
+         * @property {Function} owned        返回玩家是否已获得该技能
+         */
+        const SKILL_LIST = [
+            {
+                id: 'bloodRage',
+                icon: 'bloodRage',
+                cooldown: function () { return core.getFlag('bloodRageCD', 0); },
+                maxCooldown: function () { return core.values.bloodRageParams.cooldown; },
+                active: function () { return core.getFlag('inBloodRage', 0) == 1; },
+                owned: function () { return core.hasItem('bloodRage'); }
+            }
+        ];
+
+        /** 技能单元格的边长（未乘 scale），与工具栏图标一致 */
+        const CELL_SIZE = 32;
+        /** 图标裁切结果缓存：icon 名 -> dataURL，避免每次刷新都重新画离屏 canvas */
+        let iconCache = {};
+        /** 已创建的技能单元格：技能 id -> { cell, img, mask, num } */
+        let cells = {};
+        /** 技能栏容器是否已挂载 */
+        let mounted = false;
+        /** 是否已成功按实际行高设置过单元格尺寸 */
+        let sized = false;
+
+        /**
+         * 从 items.png 裁出单个技能图标并转成 dataURL。
+         * items.png 是整张打包图，所以用离屏 canvas 裁切后缓存，
+         * 手法与 control.updateHeroIcon 一致。
+         * @param {string} icon 图标名
+         * @returns {string|null} 图标的 dataURL，失败返回 null
+         */
+        let getIconSrc = function (icon) {
+            if (iconCache[icon]) return iconCache[icon];
+            try {
+                let image = core.material.images.items;
+                let posY = core.material.icons.items[icon];
+                if (!image || posY == null) return null;
+                let canvas = document.createElement('canvas');
+                canvas.width = canvas.height = CELL_SIZE;
+                let ctx = canvas.getContext('2d');
+                core.drawImage(ctx, image, 0, CELL_SIZE * posY, CELL_SIZE, CELL_SIZE, 0, 0, CELL_SIZE, CELL_SIZE);
+                let src = canvas.toDataURL('image/png');
+                iconCache[icon] = src;
+                return src;
+            } catch (e) {
+                // 无头环境（录像检测）里 canvas 可能不可用，只跳过图标显示
+                if (typeof console !== 'undefined' && console.warn) console.warn('技能图标裁切失败：' + (e && e.message));
+                return null;
+            }
+        };
+
+        /**
+         * 创建技能栏的 DOM 并挂到 #skillCol 内。
+         * 注意：容器与单元格都不能带 status / statusLabel / statusText / tools 这几个 class，
+         * 否则会被 control._resize_status 统计进 count，或被 main.dom.status 等动态集合接管。
+         * @returns {boolean} 是否挂载成功
+         */
+        let mount = function () {
+            if (mounted) return true;
+            let skillCol = document.getElementById('skillCol');
+            if (!skillCol) return false;
+            // 隐藏该行原有的图标与文字，改由技能单元格接管
+            let originImg = document.getElementById('img-skill');
+            let originText = document.getElementById('skill');
+            if (originImg) originImg.style.display = 'none';
+            if (originText) originText.style.display = 'none';
+
+            let bar = document.createElement('div');
+            bar.id = 'skillBar';
+            skillCol.appendChild(bar);
+
+            SKILL_LIST.forEach(function (cfg) {
+                let cell = document.createElement('div');
+                cell.className = 'skillCell';
+                cell.setAttribute('data-skill', cfg.id);
+
+                let img = document.createElement('img');
+                img.className = 'skillIcon';
+                img.src = getIconSrc(cfg.icon) || '';
+                img.alt = cfg.id;
+
+                // 冷却遮罩：高度按 剩余/总冷却 的比例自上而下覆盖
+                let mask = document.createElement('div');
+                mask.className = 'skillCdMask';
+
+                // 剩余冷却回合数，悬浮在图标之上
+                let num = document.createElement('span');
+                num.className = 'skillCdNum';
+
+                cell.appendChild(img);
+                cell.appendChild(mask);
+                cell.appendChild(num);
+                bar.appendChild(cell);
+
+                cells[cfg.id] = { cell: cell, img: img, mask: mask, num: num };
+
+                // 点击使用技能
+                cell.onclick = function (e) {
+                    e.stopPropagation();
+                    // 回放中不响应：回放由 _replayAction_item 驱动，重复记录会让录像校验失败
+                    if (!core.isPlaying() || core.isReplaying()) return;
+                    // 事件进行中不响应
+                    if (core.status.lockControl) return;
+                    // 走引擎原生道具通道：内部会先 canUseItem，再执行 useItemEvent，
+                    // 并 push 一条 "item:bloodRage" 进 route，录像可完整回放
+                    core.useItem(cfg.id);
+                };
+            });
+
+            mounted = true;
+            return true;
+        };
+
+        /**
+         * 按当前状态刷新技能栏的显示。
+         * 整体做异常保护：无头环境（录像检测）里 DOM 不完整时只跳过显示，
+         * 绝不能让 updateStatusBar 抛错导致 doAction 链断掉。
+         */
+        let refresh = function () {
+            try {
+                if (!mounted && !mount()) return;
+                // 首次挂载后补一次尺寸计算：resize 可能早于 DOM 就绪而取不到行高
+                if (!sized) resize();
+                SKILL_LIST.forEach(function (cfg) {
+                    let one = cells[cfg.id];
+                    if (!one) return;
+                    // 未获得的技能不显示
+                    if (!cfg.owned()) {
+                        one.cell.style.display = 'none';
+                        return;
+                    }
+                    one.cell.style.display = '';
+
+                    let cd = Math.max(0, Number(cfg.cooldown()) || 0);
+                    let max = Math.max(1, Number(cfg.maxCooldown()) || 1);
+                    let active = !!cfg.active();
+
+                    // 生效中：高亮描边，此时冷却尚未开始
+                    one.cell.classList.toggle('skillActive', active);
+                    // 冷却中：图标置灰 + 遮罩 + 数字
+                    one.cell.classList.toggle('skillCooling', cd > 0);
+
+                    // 遮罩高度 = 剩余 / 总冷却
+                    one.mask.style.height = cd > 0 ? Math.min(100, cd / max * 100) + '%' : '0%';
+                    // 剩余回合数；就绪时不显示数字
+                    one.num.textContent = cd > 0 ? String(cd) : '';
+
+                    // 悬停提示：技能名 + 说明，走已有的 {{血怒说明}} 关键字，不重复写文案
+                    let name = (core.material.items[cfg.id] || {}).name || cfg.id;
+                    let text = core.getText(name + '说明');
+                    one.cell.title = name + (text && text.indexOf('{{') != 0 ? '\n' + text : '');
+                });
+            } catch (e) {
+                // 无头环境（录像检测）里 DOM 不完整时只跳过显示，不能影响游戏与录像
+                if (typeof console !== 'undefined' && console.warn) console.warn('技能栏显示失败（不影响游戏与录像）：' + (e && e.message));
+            }
+        };
+
+        /**
+         * 按当前缩放比例调整技能栏尺寸。
+         * 只调整技能栏自己的单元格边长，不碰任何 .status 行，
+         * 因此不影响其他状态栏的行高与字号。
+         * 单元格边长取「工具图标边长」与「该状态行实际高度」的较小值：
+         * 状态行高由 _resize_status 按 count 动态算出（11 项时约 42px），
+         * 固定用 32*scale 会超出所在行、压到下一行状态。
+         */
+        let resize = function () {
+            try {
+                // 未挂载时先尝试挂载：resize 可能早于第一次 updateStatusBar，
+                // 若直接 return，技能栏尺寸就永远不会被设置
+                if (!mounted && !mount()) return;
+                let size = CELL_SIZE * core.domStyle.scale;
+                let bar = document.getElementById('skillBar');
+                // 取 #skillCol 的实际内容高度，避免单元格溢出该状态行
+                let col = document.getElementById('skillCol');
+                if (col && col.clientHeight > 0) {
+                    size = Math.min(size, col.clientHeight);
+                }
+                if (bar) bar.style.height = size + 'px';
+                SKILL_LIST.forEach(function (cfg) {
+                    let one = cells[cfg.id];
+                    if (!one) return;
+                    one.cell.style.width = size + 'px';
+                    one.cell.style.height = size + 'px';
+                    // 冷却数字随图标大小缩放，保证小屏下仍可读
+                    one.num.style.fontSize = Math.max(11, size * 0.42) + 'px';
+                });
+                // 只有取到真实行高（未被 32*scale 兜底）才算设置成功，
+                // 否则留待 DOM 就绪后由 refresh 再补算一次
+                if (col && col.clientHeight > 0) sized = true;
+            } catch (e) {
+                if (typeof console !== 'undefined' && console.warn) console.warn('技能栏自适应失败（不影响游戏与录像）：' + (e && e.message));
+            }
+        };
+
+        this.skillBar = {
+            /** 技能表，便于外部读取 */
+            list: SKILL_LIST,
+            /** 刷新技能栏显示 */
+            refresh: refresh,
+            /** 按缩放比例调整尺寸 */
+            resize: resize
+        };
+
+        // 注册自己的 resize：control._doResize 会依次调用所有已注册的 resize
+        core.control.registerResize('skillBar', function () {
+            resize();
+        });
+    },
+
     "drawLight": function () {
 
 		// 绘制灯光/漆黑层效果。调用方式 core.plugin.drawLight(...)

@@ -1823,6 +1823,9 @@ var functions_d6ad677b_427a_4623_b50f_a445a3b0ef8a =
 			// 设置流血
 			core.plugin.bleed.brushNewDisplay()
 
+			// 设置技能栏
+			core.plugin.skillBar.refresh()
+
 			// 隐藏没有内容的槽位，使有内容的状态始终从行首依次紧凑排列
 			debuffLabelIds.forEach(function (id) {
 				let label = core.statusBar[id];
