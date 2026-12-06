@@ -1,7 +1,7 @@
 main.floors.MT4=
 {
     "floorId": "MT4",
-    "title": "主塔 4 层",
+    "title": "野外 4 层",
     "name": "4",
     "width": 13,
     "height": 13,

@@ -17,7 +17,8 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 			"MT9",
 			"MT10",
 			"Gate",
-			"Dormitory"
+			"Dormitory",
+			"WestCity"
 		],
 		"floorPartitions": [],
 		"images": [
@@ -42,7 +43,8 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 			"room4.png",
 			"room3.png",
 			"room2.png",
-			"room1.png"
+			"room1.png",
+			"door14.png"
 		],
 		"tilesets48": [
 			"obstacle1_9.png"
@@ -757,9 +759,7 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 	"flags": {
 		"statusBarItems": [
 			"enableFloor",
-			"enableLv",
 			"enableHP",
-			"enableMana",
 			"enableAtk",
 			"enableDef",
 			"enableMDef",

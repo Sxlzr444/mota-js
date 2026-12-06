@@ -1,7 +1,7 @@
 main.floors.MT2=
 {
     "floorId": "MT2",
-    "title": "主塔 2 层",
+    "title": "野外 2 层",
     "name": "2",
     "width": 13,
     "height": 13,

@@ -573,5 +573,17 @@ var items_296f5d02_12fd_4166_a7c1_b5e830c9ee3a =
 				"name": "血怒"
 			}
 		]
+	},
+	"futsuuShoe": {
+		"cls": "constants",
+		"name": "普通鞋",
+		"canUseItemEffect": "true",
+		"text": "普通的一双鞋，让你不至于赤脚走路。"
+	},
+	"goodShoe": {
+		"cls": "items",
+		"name": "优质鞋",
+		"canUseItemEffect": "true",
+		"text": "质量上乘的鞋子，结实耐用，适合长途旅行。"
 	}
 }
