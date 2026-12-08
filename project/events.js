@@ -193,6 +193,113 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 				"type": "playSound",
 				"name": "attack.mp3"
 			}
+		],
+		"装备商人": [
+			{
+				"type": "choices",
+				"text": "\t[装备商人,blueTrader]（点击购买）",
+				"choices": [
+					{
+						"text": "普通鞋（\\i[money]\r[red]-30\r，\r[green]\\i[def]+5\r）",
+						"icon": "futsuuShoe",
+						"need": "status:money>=30",
+						"condition": "!flag:futsuuShoeBought",
+						"action": [
+							{
+								"type": "setValue",
+								"name": "status:money",
+								"operator": "-=",
+								"value": "30"
+							},
+							{
+								"type": "setValue",
+								"name": "item:futsuuShoe",
+								"value": "1"
+							},
+							{
+								"type": "setValue",
+								"name": "status:def",
+								"operator": "+=",
+								"value": "5"
+							},
+							{
+								"type": "setValue",
+								"name": "flag:futsuuShoeBought",
+								"value": "1"
+							}
+						]
+					},
+					{
+						"text": "普通鞋（已购买）",
+						"icon": "futsuuShoe",
+						"need": "false",
+						"condition": "flag:futsuuShoeBought",
+						"action": [
+							{
+								"type": "function",
+								"function": "function(){\nthrow new Error(\"出错了！已购买的物品是不能再次购买的，标有（已购买）的选项应该仅预览，永不启用。\");\n}"
+							}
+						]
+					},
+					{
+						"text": "优质鞋（\\i[money]\r[red]-75\r，\\i[def]\r[green]+10\r，\\i[mdef]\r[green]+10\r）",
+						"icon": "goodShoe",
+						"need": "status:money>=75",
+						"condition": "!flag:goodShoeBought",
+						"action": [
+							{
+								"type": "setValue",
+								"name": "status:money",
+								"operator": "-=",
+								"value": "75"
+							},
+							{
+								"type": "setValue",
+								"name": "item:goodShoe",
+								"value": "1"
+							},
+							{
+								"type": "setValue",
+								"name": "status:def",
+								"operator": "+=",
+								"value": "10"
+							},
+							{
+								"type": "setValue",
+								"name": "status:mdef",
+								"operator": "+=",
+								"value": "10"
+							},
+							{
+								"type": "setValue",
+								"name": "flag:goodShoeBought",
+								"value": "1"
+							}
+						]
+					},
+					{
+						"text": "优质鞋（已购买）",
+						"icon": "goodShoe",
+						"need": "false",
+						"condition": "flag:goodShoeBought",
+						"action": [
+							{
+								"type": "function",
+								"function": "function(){\nthrow new Error(\"出错了！已购买的物品是不能再次购买的，标有（已购买）的选项应该仅预览，永不启用。\");\n}"
+							}
+						]
+					},
+					{
+						"text": "不再一一购买（退出）",
+						"action": [
+							{
+								"type": "continue",
+								"n": 1
+							}
+						]
+					}
+				]
+			}
 		]
 	}
 }

@@ -578,12 +578,14 @@ var items_296f5d02_12fd_4166_a7c1_b5e830c9ee3a =
 		"cls": "constants",
 		"name": "普通鞋",
 		"canUseItemEffect": "true",
-		"text": "普通的一双鞋，让你不至于赤脚走路。"
+		"text": "普通的一双鞋，让你不至于赤脚走路。\n（\\i[def]+5）",
+		"itemEffectTip": "，防御力+5"
 	},
 	"goodShoe": {
 		"cls": "items",
 		"name": "优质鞋",
 		"canUseItemEffect": "true",
-		"text": "质量上乘的鞋子，结实耐用，适合长途旅行。"
+		"text": "质量上乘的鞋子，结实耐用，适合长途旅行。\n（\\i[def]+10，\\i[mdef]+10）",
+		"itemEffectTip": "，防御+10，护盾+10"
 	}
 }

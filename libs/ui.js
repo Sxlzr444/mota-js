@@ -1797,7 +1797,16 @@ ui.prototype._drawChoices_getHorizontalPosition = function (titleInfo, choices, 
         if (typeof choices[i] === 'string')
             choices[i] = { "text": choices[i] };
         choices[i].text = core.replaceText(choices[i].text);
-        choices[i].width = core.calWidth(ctx, core.replaceText(choices[i].text));
+        let textHasTemplate = /\\(?:i|c|r|d|e|g|z|n)|\n/.test(choices[i].text);
+        if (textHasTemplate) {
+            let textInfo = this.drawTextContent(null, choices[i].text, { fontSize: 17, bold: true });
+            choices[i].width = textInfo.blocks.reduce(function (maxWidth, block) {
+                if (block == null) return maxWidth;
+                return Math.max(maxWidth, block.left + block.width);
+            }, 0);
+        } else {
+            choices[i].width = core.calWidth(ctx, choices[i].text);
+        }
         if (choices[i].icon != null) choices[i].width += 28;
         width = Math.max(width, choices[i].width + 30);
     }
@@ -1881,15 +1890,25 @@ ui.prototype._drawChoices_drawChoices = function (choices, isWindowSkin, hPos, v
         if (main.mode == 'play' && choices[i].need != null && choices[i].need != '' && !core.calValue(choices[i].need)) color = '#999999';
         core.setFillStyle(ctx, color);
         var offset = core._PX_ / 2;
-        if (choices[i].icon) {
+        let textHasTemplate = /\\(?:i|c|r|d|e|g|z|n)|\n/.test(choices[i].text);
+        let textWidth = choices[i].width - (choices[i].icon != null ? 28 : 0);
+        if (choices[i].icon != null) {
             var iconInfo = this._getDrawableIconInfo(choices[i].icon), image = iconInfo[0], icon = iconInfo[1];
             if (image != null) {
                 core.drawImage(ctx, image, 0, 32 * icon, 32, 32,
                     core._PX_ / 2 - choices[i].width / 2, vPos.choice_top + 32 * i - 17, 22, 22);
-                offset += 14;
-            }
+                if (textHasTemplate) offset = core._PX_ / 2 - choices[i].width / 2 + 28;
+                else offset += 14;
+            } else if (textHasTemplate) offset = core._PX_ / 2 - textWidth / 2;
         }
-        core.fillText(ctx, choices[i].text, offset, vPos.choice_top + 32 * i, color);
+        if (textHasTemplate) {
+            if (choices[i].icon == null) offset = core._PX_ / 2 - textWidth / 2;
+            this.drawTextContent(ctx, choices[i].text, {
+                left: offset, top: vPos.choice_top + 32 * i - 16,
+                maxWidth: textWidth,
+                fontSize: 17, bold: true, color: color
+            });
+        } else core.fillText(ctx, choices[i].text, offset, vPos.choice_top + 32 * i, color);
     }
 
     if (choices.length > 0 && core.status.event.selection != 'none') {

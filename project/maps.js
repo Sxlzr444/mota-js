@@ -272,5 +272,7 @@ var maps_90f36752_8815_4be8_b32b_d7fad1d0542e =
 	"140064": {"cls":"tileset","id":"X140064","canPass":true},
 	"140065": {"cls":"tileset","id":"X140065","canPass":true},
 	"140080": {"cls":"tileset","id":"X140080","canPass":true},
-	"140081": {"cls":"tileset","id":"X140081","canPass":true}
+	"140081": {"cls":"tileset","id":"X140081","canPass":true},
+	"140134": {"cls":"tileset","id":"X140134","canPass":false},
+	"140142": {"cls":"tileset","id":"X140142","canPass":false}
 }

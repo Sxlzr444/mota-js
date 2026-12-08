@@ -17,16 +17,90 @@ main.floors.Dormitory=
     ],
     "eachArrive": [],
     "parallelDo": "",
-    "events": {},
-    "changeFloor": {
-        "0,3": {
-            "floorId": "Gate",
-            "loc": [
-                6,
-                3
-            ]
-        }
+    "events": {
+        "0,3": [
+            {
+                "type": "choices",
+                "text": "\t[前往,fly]请选择",
+                "choices": [
+                    {
+                        "text": "城门外",
+                        "action": [
+                            {
+                                "type": "changeFloor",
+                                "floorId": "Gate",
+                                "loc": [
+                                    6,
+                                    4
+                                ],
+                                "direction": "down"
+                            }
+                        ]
+                    },
+                    {
+                        "text": "市集",
+                        "action": [
+                            {
+                                "type": "changeFloor",
+                                "floorId": "WestCity",
+                                "loc": [
+                                    1,
+                                    1
+                                ],
+                                "direction": "down"
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "7,4": [
+            {
+                "type": "setCurtain",
+                "color": [
+                    0,
+                    0,
+                    0,
+                    1
+                ],
+                "time": 1600,
+                "keep": true,
+                "async": true
+            },
+            {
+                "type": "hideStatusBar",
+                "toolbox": true
+            },
+            {
+                "type": "waitAsync"
+            },
+            "\t[神人]娘，你说这世上怎么这么多妖魔鬼怪？\n奸商卖我劣质鞋，让我足裂。郡守强行摊派，当差的也跟着吃拿卡要。",
+            "\t[神人]还有，之前那妖言惑众的算命先生！\n娘，你临走前说，以后要听陆师父的话。我听了。可师父……",
+            {
+                "type": "comment",
+                "text": "【隐藏切层音效】\n与 Kioku1 回房间那次同理：changeFloor 内部同步调用 _changeFloor_playSound() 播放「上下楼」。\n切层前把 core.musicStatus.soundStatus 置为 false 拦截这次播放，切层完成后再还原原值（暂存于 core.__tmpSoundStatus）。\nsoundStatus 只影响音效 SE，BGM 不受影响。"
+            },
+            {
+                "type": "function",
+                "function": "function(){\ncore.__tmpSoundStatus = core.musicStatus.soundStatus;\ncore.musicStatus.soundStatus = false;\n}"
+            },
+            {
+                "type": "changeFloor",
+                "floorId": "Kioku1",
+                "loc": [
+                    2,
+                    3
+                ],
+                "direction": "right",
+                "time": 800
+            },
+            {
+                "type": "function",
+                "function": "function(){\nif (core.__tmpSoundStatus != null) core.musicStatus.soundStatus = core.__tmpSoundStatus;\ncore.__tmpSoundStatus = null;\n}"
+            }
+        ]
     },
+    "changeFloor": {},
     "beforeBattle": {},
     "afterBattle": {},
     "afterGetItem": {},
