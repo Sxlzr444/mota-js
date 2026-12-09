@@ -839,8 +839,10 @@ control.prototype.drawHero = function (status, offset, frame) {
 }
 
 control.prototype._drawHero_updateViewport = function (x, y, offset) {
-    core.bigmap.offsetX = core.clamp((x - core._HALF_WIDTH_) * 32 + offset.x, 0, Math.max(32 * core.bigmap.width - core._PX_, 0));
-    core.bigmap.offsetY = core.clamp((y - core._HALF_HEIGHT_) * 32 + offset.y, 0, Math.max(32 * core.bigmap.height - core._PY_, 0));
+    core.bigmap.offsetX = core.bigmap.width < core._WIDTH_ ? (core.bigmap.width * 32 - core._PX_) / 2
+        : core.clamp((x - core._HALF_WIDTH_) * 32 + offset.x, 0, Math.max(32 * core.bigmap.width - core._PX_, 0));
+    core.bigmap.offsetY = core.bigmap.height < core._HEIGHT_ ? (core.bigmap.height * 32 - core._PY_) / 2
+        : core.clamp((y - core._HALF_HEIGHT_) * 32 + offset.y, 0, Math.max(32 * core.bigmap.height - core._PY_, 0));
     core.control.updateViewport();
 }
 
@@ -958,12 +960,12 @@ control.prototype.addGameCanvasTranslate = function (x, y) {
 control.prototype.updateViewport = function () {
     // 当前是否应该重绘？
     if (core.bigmap.v2) {
-        if (core.bigmap.offsetX >= core.bigmap.posX * 32 + 32
-            || core.bigmap.offsetX <= core.bigmap.posX * 32 - 32
-            || core.bigmap.offsetY >= core.bigmap.posY * 32 + 32
-            || core.bigmap.offsetY <= core.bigmap.posY * 32 - 32) {
-            core.bigmap.posX = parseInt(core.bigmap.offsetX / 32);
-            core.bigmap.posY = parseInt(core.bigmap.offsetY / 32);
+        if ((core.bigmap.width > core._WIDTH_ && (core.bigmap.offsetX >= core.bigmap.posX * 32 + 32
+            || core.bigmap.offsetX <= core.bigmap.posX * 32 - 32))
+            || (core.bigmap.height > core._HEIGHT_ && (core.bigmap.offsetY >= core.bigmap.posY * 32 + 32
+                || core.bigmap.offsetY <= core.bigmap.posY * 32 - 32))) {
+            core.bigmap.posX = core.bigmap.width > core._WIDTH_ ? parseInt(core.bigmap.offsetX / 32) : 0;
+            core.bigmap.posY = core.bigmap.height > core._HEIGHT_ ? parseInt(core.bigmap.offsetY / 32) : 0;
             core.redrawMap();
         }
     } else {
@@ -993,8 +995,10 @@ control.prototype.updateViewport = function () {
 ////// 设置视野范围 //////
 control.prototype.setViewport = function (px, py) {
     var originOffsetX = core.bigmap.offsetX, originOffsetY = core.bigmap.offsetY;
-    core.bigmap.offsetX = core.clamp(px, 0, 32 * core.bigmap.width - core._PX_);
-    core.bigmap.offsetY = core.clamp(py, 0, 32 * core.bigmap.height - core._PY_);
+    core.bigmap.offsetX = core.bigmap.width < core._WIDTH_ ? (core.bigmap.width * 32 - core._PX_) / 2
+        : core.clamp(px, 0, 32 * core.bigmap.width - core._PX_);
+    core.bigmap.offsetY = core.bigmap.height < core._HEIGHT_ ? (core.bigmap.height * 32 - core._PY_) / 2
+        : core.clamp(py, 0, 32 * core.bigmap.height - core._PY_);
     this.updateViewport();
     // ------ hero层也需要！
     var px = parseFloat(core.canvas.hero._px) || 0;
@@ -1016,8 +1020,10 @@ control.prototype.moveViewport = function (x, y, moveMode, time, callback) {
         if (callback) callback();
         return;
     }
-    var px = core.clamp(32 * x, 0, 32 * core.bigmap.width - core._PX_);
-    var py = core.clamp(32 * y, 0, 32 * core.bigmap.height - core._PY_);
+    var px = core.bigmap.width < core._WIDTH_ ? (core.bigmap.width * 32 - core._PX_) / 2
+        : core.clamp(32 * x, 0, 32 * core.bigmap.width - core._PX_);
+    var py = core.bigmap.height < core._HEIGHT_ ? (core.bigmap.height * 32 - core._PY_) / 2
+        : core.clamp(32 * y, 0, 32 * core.bigmap.height - core._PY_);
     var cx = core.bigmap.offsetX;
     var cy = core.bigmap.offsetY;
     var moveFunc = core.applyEasing(moveMode);

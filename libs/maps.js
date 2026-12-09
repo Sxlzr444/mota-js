@@ -551,6 +551,8 @@ maps.prototype.resizeMap = function (floorId) {
     core.bigmap.width = core.floors[floorId].width;
     core.bigmap.height = core.floors[floorId].height;
     core.bigmap.posX = core.bigmap.posY = 0;
+    core.bigmap.offsetX = core.bigmap.width < core._WIDTH_ ? (core.bigmap.width * 32 - core._PX_) / 2 : 0;
+    core.bigmap.offsetY = core.bigmap.height < core._HEIGHT_ ? (core.bigmap.height * 32 - core._PY_) / 2 : 0;
 
     core.bigmap.v2 = core.bigmap.width * core.bigmap.height > core.bigmap.threshold;
     var width = core.bigmap.v2 ? core._PX_ + 64 : core.bigmap.width * 32;
