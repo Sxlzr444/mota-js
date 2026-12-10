@@ -66,6 +66,40 @@ main.floors.Kioku1=
         {
             "type": "setCurtain",
             "time": 1000
+        },
+        "\t[神人]……陆师父，也不理解我。",
+        "\t[神人]娘，我小时候你说，这世上的人虽然都是两只眼睛一张嘴…",
+        "\t[神人]但也有人面妖心的坏人，让我不要受他们的当。\n你说，“娘就是受了坏人的骗”。",
+        "\t[神人]——所以我发誓，要斩尽这世上一切妖魔。",
+        "\t[神人]这是惹事吗？这是作妖吗？",
+        "\t[玩偶,teddyBear]…",
+        "\t[神人]娘啊！我有错吗？",
+        "\t[玩偶,teddyBear]…",
+        "\t[玩偶,teddyBear]……",
+        {
+            "type": "setCurtain",
+            "color": [
+                0,
+                0,
+                0,
+                1
+            ],
+            "time": 1500,
+            "keep": true
+        },
+        "（第二天）",
+        {
+            "type": "moveHero",
+            "steps": [
+                "left:2"
+            ]
+        },
+        {
+            "type": "setCurtain",
+            "time": 1000
+        },
+        {
+            "type": "autoSave"
         }
     ],
     "eachArrive": [],

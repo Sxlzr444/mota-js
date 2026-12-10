@@ -246,6 +246,7 @@ var maps_90f36752_8815_4be8_b32b_d7fad1d0542e =
 	"348": {"cls":"items","id":"bloodRage"},
 	"349": {"cls":"items","id":"futsuuShoe"},
 	"350": {"cls":"items","id":"goodShoe"},
+	"351": {"cls":"items","id":"teddyBear"},
 	"10152": {"cls":"tileset","id":"X10152","canPass":true},
 	"10153": {"cls":"tileset","id":"X10153","canPass":true},
 	"10154": {"cls":"tileset","id":"X10154","canPass":true},

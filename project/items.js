@@ -587,5 +587,10 @@ var items_296f5d02_12fd_4166_a7c1_b5e830c9ee3a =
 		"canUseItemEffect": "true",
 		"text": "质量上乘的鞋子，结实耐用，适合长途旅行。\n（\\i[def]+10，\\i[mdef]+10）",
 		"itemEffectTip": "，防御+10，护盾+10"
+	},
+	"teddyBear": {
+		"cls": "items",
+		"name": "新物品",
+		"canUseItemEffect": "true"
 	}
 }

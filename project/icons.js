@@ -281,7 +281,8 @@ var icons_4665ee12_3a1f_44a4_bea3_0fccba634dc1 =
 		"scroll": 7,
 		"bloodRage": 64,
 		"futsuuShoe": 65,
-		"goodShoe": 66
+		"goodShoe": 66,
+		"teddyBear": 67
 	},
 	"autotile": {
 		"autotile": 0,
