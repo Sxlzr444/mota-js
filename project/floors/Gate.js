@@ -87,6 +87,7 @@ main.floors.Gate=
         {
             "type": "setValue",
             "name": "flag:shoeSeller",
+            "operator": "+=",
             "value": "1"
         },
         {

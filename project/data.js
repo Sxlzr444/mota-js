@@ -19,7 +19,10 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 			"Gate",
 			"Dormitory",
 			"WestCity",
-			"Kioku1"
+			"Kioku1",
+			"MH1",
+			"MH2",
+			"MH3"
 		],
 		"floorPartitions": [],
 		"images": [
@@ -45,7 +48,9 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 			"room3.png",
 			"room2.png",
 			"room1.png",
-			"door14.png"
+			"door14.png",
+			"hole9.png",
+			"hole7.png"
 		],
 		"tilesets48": [
 			"obstacle1_9.png"
@@ -555,13 +560,18 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 		],
 		"startText": [
 			{
+				"type": "comment",
+				"text": "初始剧情"
+			},
+			{
 				"type": "setValue",
 				"name": "flag:hasBloodRange",
 				"value": "0"
 			},
 			{
-				"type": "comment",
-				"text": "初始剧情"
+				"type": "setValue",
+				"name": "item:letter",
+				"value": "1"
 			},
 			{
 				"type": "setValue",
@@ -665,13 +675,22 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 						"action": [
 							{
 								"type": "choices",
-								"text": "\t[灭妖日志,book]记录神人战胜妖派的壮举\n（选择章节查看）",
+								"text": "\t[灭妖日志,book]记录神人与妖派战斗的壮举\n（选择章节查看）",
 								"choices": [
+									{
+										"text": "送信",
+										"icon": "letter",
+										"action": [
+											"我堂堂神人，还得做送信跑腿的活！\n不说了，赶快将信送到，然后回武馆报道吧。"
+										]
+									},
 									{
 										"text": "报劣质鞋之仇",
 										"icon": "charShoe",
+										"need": "flag:shoeSeller",
+										"condition": "flag:shoeSeller",
 										"action": [
-											"那妖派鞋贩子，乘人之危，竟敢强买强卖劣质鞋，导致我足裂！\n\\d\r[red]既使我足裂，宁教他头全？\r\\d\n本人的足已经痊愈，${flag:shoeSeller ? \"但让这妖派奸商跑了！我一定要找到他。\" : \"是时候找到他报仇了！\"}"
+											"{{报劣质鞋之仇}}"
 										]
 									},
 									{

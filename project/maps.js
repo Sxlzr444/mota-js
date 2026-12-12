@@ -247,6 +247,7 @@ var maps_90f36752_8815_4be8_b32b_d7fad1d0542e =
 	"349": {"cls":"items","id":"futsuuShoe"},
 	"350": {"cls":"items","id":"goodShoe"},
 	"351": {"cls":"items","id":"teddyBear"},
+	"352": {"cls":"items","id":"letter"},
 	"10152": {"cls":"tileset","id":"X10152","canPass":true},
 	"10153": {"cls":"tileset","id":"X10153","canPass":true},
 	"10154": {"cls":"tileset","id":"X10154","canPass":true},
@@ -275,5 +276,13 @@ var maps_90f36752_8815_4be8_b32b_d7fad1d0542e =
 	"140080": {"cls":"tileset","id":"X140080","canPass":true},
 	"140081": {"cls":"tileset","id":"X140081","canPass":true},
 	"140134": {"cls":"tileset","id":"X140134","canPass":false},
-	"140142": {"cls":"tileset","id":"X140142","canPass":false}
+	"140142": {"cls":"tileset","id":"X140142","canPass":false},
+	"170151": {"cls":"tileset","id":"X170151","canPass":true},
+	"180200": {"cls":"tileset","id":"X180200","canPass":true},
+	"180202": {"cls":"tileset","id":"X180202","canPass":true},
+	"180208": {"cls":"tileset","id":"X180208","canPass":true},
+	"180209": {"cls":"tileset","id":"X180209","canPass":true},
+	"180210": {"cls":"tileset","id":"X180210","canPass":true},
+	"180216": {"cls":"tileset","id":"X180216","canPass":true},
+	"180218": {"cls":"tileset","id":"X180218","canPass":true}
 }

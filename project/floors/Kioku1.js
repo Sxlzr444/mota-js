@@ -89,6 +89,17 @@ main.floors.Kioku1=
         },
         "（第二天）",
         {
+            "type": "hide",
+            "loc": [
+                [
+                    6,
+                    4
+                ]
+            ],
+            "floorId": "Dormitory",
+            "remove": true
+        },
+        {
             "type": "moveHero",
             "steps": [
                 "left:2"
@@ -97,6 +108,9 @@ main.floors.Kioku1=
         {
             "type": "setCurtain",
             "time": 1000
+        },
+        {
+            "type": "showStatusBar"
         },
         {
             "type": "autoSave"

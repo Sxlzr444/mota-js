@@ -64,6 +64,59 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 				"data": [
 					{
 						"type": "choices",
+						"multiChoices": true,
+						"text": "\t[流浪者,man]选择剑或者盾",
+						"choices": [
+							{
+								"text": "剑",
+								"action": [
+									{
+										"type": "openDoor",
+										"loc": [
+											3,
+											3
+										]
+									}
+								]
+							},
+							{
+								"text": "盾",
+								"inline": true,
+								"action": [
+									{
+										"type": "openDoor",
+										"loc": [
+											3,
+											4
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"type": "if",
+						"condition": "(item:yellowKey >= 1)",
+						"true": [
+							{
+								"type": "setValue",
+								"name": "item:yellowKey",
+								"operator": "-=",
+								"value": "1"
+							},
+							{
+								"type": "setValue",
+								"name": "status:money",
+								"operator": "+=",
+								"value": "10"
+							}
+						],
+						"false": [
+							"\t[商人,trader]你没有黄钥匙！"
+						]
+					},
+					{
+						"type": "choices",
 						"text": "\t[商人,trader]你有多余的钥匙想要出售吗？",
 						"choices": [
 							{
@@ -74,29 +127,7 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 									0,
 									1
 								],
-								"action": [
-									{
-										"type": "if",
-										"condition": "item:yellowKey >= 1",
-										"true": [
-											{
-												"type": "setValue",
-												"name": "item:yellowKey",
-												"operator": "-=",
-												"value": "1"
-											},
-											{
-												"type": "setValue",
-												"name": "status:money",
-												"operator": "+=",
-												"value": "10"
-											}
-										],
-										"false": [
-											"\t[商人,trader]你没有黄钥匙！"
-										]
-									}
-								]
+								"action": []
 							},
 							{
 								"text": "蓝钥匙（50金币）",
@@ -109,7 +140,7 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 								"action": [
 									{
 										"type": "if",
-										"condition": "item:blueKey >= 1",
+										"condition": "(item:blueKey >= 1)",
 										"true": [
 											{
 												"type": "setValue",

@@ -2,7 +2,7 @@ main.floors.MT5=
 {
     "floorId": "MT5",
     "title": "野外 5 层",
-    "name": "5",
+    "name": "野外 5 层",
     "width": 13,
     "height": 13,
     "canFlyTo": true,
@@ -186,13 +186,13 @@ main.floors.MT5=
                 "operator": "+=",
                 "value": "10"
             },
-            "获得 \\i[exp]+10 ！\n（提示：本塔中大多数怪物不掉落经验，经验只在完成剧情或击败关键敌人后获得）",
-            "解锁\\i[scroll]灭妖录！【快捷键：V】\n（选择“灭妖心得”加点，选择“灭妖日志”查看已完成的游戏剧情。）",
             {
-                "type": "openShop",
-                "id": "antiDemonRecords",
-                "open": true
+                "type": "setValue",
+                "name": "flag:shoeSeller",
+                "operator": "+=",
+                "value": "1"
             },
+            "获得 \\i[exp]+10 ！\n（提示：本塔中大多数怪物不掉落经验，经验只在完成剧情或击败关键敌人后获得）",
             {
                 "type": "autoSave"
             }

@@ -2,7 +2,7 @@ main.floors.MT9=
 {
     "floorId": "MT9",
     "title": "野外 9 层",
-    "name": "9",
+    "name": "野外 9 层",
     "width": 13,
     "height": 13,
     "canFlyTo": true,

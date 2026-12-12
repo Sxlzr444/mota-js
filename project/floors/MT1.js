@@ -2,7 +2,7 @@ main.floors.MT1=
 {
     "floorId": "MT1",
     "title": "野外 1 层",
-    "name": "1",
+    "name": "野外 1 层",
     "width": 13,
     "height": 13,
     "canFlyTo": true,
@@ -12,7 +12,17 @@ main.floors.MT1=
     "images": [],
     "ratio": 1,
     "defaultGround": "ground",
-    "firstArrive": [],
+    "firstArrive": [
+        "\t[神人]我堂堂神人，竟然也要做帮人跑腿送信的活。",
+        "\t[神人]师父也不教我点能斩杀妖派的武功，就知道让我干杂活。",
+        "\t[神人]算了，赶紧走吧，别来不及了。",
+        "获得\\i[scroll]灭妖录！【快捷键：V】\n（选择“灭妖心得”加点，选择“灭妖日志”查看已完成的游戏剧情。）",
+        {
+            "type": "openShop",
+            "id": "antiDemonRecords",
+            "open": true
+        }
+    ],
     "eachArrive": [],
     "parallelDo": "",
     "events": {
@@ -138,6 +148,11 @@ main.floors.MT1=
             "\t[神人]看到生命值右边那个红色的\r[red]-10\r没有？那叫\\d\r[red]流血\r\\d！\n因为那劣质鞋导致的足裂，\n我堂堂神人，对付这么个屁大点的绿头怪，不但不能无伤，反而要硬吃持续伤害！\n这可是\r[red]永久\r的流血啊！",
             "\t[神人]这要是再不想办法，我堂堂神人怕是连这小怪都耗不过，自己就先因为失血过多挂掉了！",
             "\t[神人]这害人的奸商，我神人记下了！",
+            {
+                "type": "setValue",
+                "name": "flag:shoeSeller",
+                "value": "1"
+            },
             {
                 "type": "hide",
                 "remove": true

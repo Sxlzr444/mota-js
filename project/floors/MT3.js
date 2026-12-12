@@ -2,7 +2,7 @@ main.floors.MT3=
 {
     "floorId": "MT3",
     "title": "野外 3 层",
-    "name": "3",
+    "name": "野外 3 层",
     "width": 13,
     "height": 13,
     "canFlyTo": true,

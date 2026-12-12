@@ -2,7 +2,7 @@ main.floors.Dormitory=
 {
     "floorId": "Dormitory",
     "title": "神人的房间",
-    "name": "10",
+    "name": "神人的房间",
     "width": 9,
     "height": 9,
     "canFlyTo": true,
@@ -55,6 +55,32 @@ main.floors.Dormitory=
             }
         ],
         "7,4": [
+            {
+                "type": "if",
+                "condition": "flag:firstDaySlept",
+                "true": [
+                    {
+                        "type": "hide",
+                        "remove": true,
+                        "async": true
+                    },
+                    {
+                        "type": "setBlock",
+                        "number": "X100079"
+                    },
+                    {
+                        "type": "waitAsync"
+                    },
+                    {
+                        "type": "exit"
+                    }
+                ]
+            },
+            {
+                "type": "setValue",
+                "name": "flag:firstDaySlept",
+                "value": "1"
+            },
             {
                 "type": "setCurtain",
                 "color": [

@@ -280,9 +280,11 @@ var items_296f5d02_12fd_4166_a7c1_b5e830c9ee3a =
 		"canUseItemEffect": "(function () {\n\tif (core.flags.flyNearStair && !core.nearStair()) return false;\n\treturn core.status.maps[core.status.floorId].canFlyFrom;\n})();"
 	},
 	"coin": {
-		"cls": "constants",
-		"name": "幸运金币",
-		"text": "持有时打败怪物可得双倍金币"
+		"cls": "items",
+		"name": "铜板",
+		"text": "获得10文钱。",
+		"itemEffect": "core.status.hero.money += 10;",
+		"itemEffectTip": ",金钱+10"
 	},
 	"freezeBadge": {
 		"cls": "constants",
@@ -592,5 +594,11 @@ var items_296f5d02_12fd_4166_a7c1_b5e830c9ee3a =
 		"cls": "items",
 		"name": "新物品",
 		"canUseItemEffect": "true"
+	},
+	"letter": {
+		"cls": "tools",
+		"name": "信",
+		"canUseItemEffect": "false",
+		"text": "一封信件，主角受师父的任务，刚从寄信人手中取得，正将其送给收信人。"
 	}
 }
