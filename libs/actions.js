@@ -605,7 +605,7 @@ actions.prototype._sys_onmove_choices = function (x, y, px, py) {
     switch (core.status.event.id) {
         case 'action':
             if (core.status.event.data.type == 'choices') {
-                this._onMoveChoices(x, y);
+                this._onMoveChoices(x, y, px, py);
                 return true;
             }
             if (core.status.event.data.type == 'confirm') {
@@ -626,7 +626,7 @@ actions.prototype._sys_onmove_choices = function (x, y, px, py) {
         case 'storageRemove':
         case 'replay':
         case 'gameInfo':
-            this._onMoveChoices(x, y);
+            this._onMoveChoices(x, y, px, py);
             return true;
         case 'confirmBox':
             this._onMoveConfirmBox(x, y, px, py);
@@ -904,23 +904,71 @@ actions.prototype._getChoicesTopIndex = function (length) {
     return this._HY_ - parseInt((length - 1) / 2) + (core.status.event.ui.offset || 0);
 }
 
+// 横排选项的点击位置判定
+actions.prototype._getMultiChoicesIndex = function (px, py) {
+    let rects = core.status.event.ui && core.status.event.ui.choiceRects;
+    if (px == null || py == null || !rects) return -1;
+    for (let i = 0; i < rects.length; i++) {
+        let rect = rects[i];
+        if (rect && px >= rect.x && px <= rect.x + rect.width && py >= rect.y && py <= rect.y + rect.height) return i;
+    }
+    return -1;
+}
+
 // 数字键快速选择选项
 actions.prototype._selectChoices = function (length, keycode, callback) {
     var topIndex = this._getChoicesTopIndex(length);
     if (keycode == 13 || keycode == 32 || keycode == 67) {
-        callback.apply(this, [this._HX_, topIndex + core.status.event.selection]);
+        callback.apply(this, [this._HX_, topIndex + core.status.event.selection, null, null, core.status.event.selection]);
     }
 
     if (keycode >= 49 && keycode <= 57) {
         var index = keycode - 49;
         if (index < length) {
-            callback.apply(this, [this._HX_, topIndex + index]);
+            callback.apply(this, [this._HX_, topIndex + index, null, null, index]);
         }
     }
 }
 
 // 上下键调整选项
 actions.prototype._keyDownChoices = function (keycode) {
+    let data = core.status.event.data;
+    if (data && data.current && core.status.event.ui && core.status.event.ui.multiChoices && core.status.event.ui.choiceRows) {
+        let rows = core.status.event.ui.choiceRows;
+        let rects = core.status.event.ui.choiceRects || [];
+        let current = core.status.event.selection || 0;
+        let rowIndex = 0;
+        for (let r = 0; r < rows.length; r++) {
+            if (rows[r].indexes.indexOf(current) >= 0) { rowIndex = r; break; }
+        }
+        let newIndex = current;
+        if (keycode == 37 || keycode == 39) {
+            let rowItems = rows[rowIndex].indexes;
+            let pos = rowItems.indexOf(current);
+            if (pos >= 0) {
+                pos = (pos + (keycode == 39 ? 1 : -1) + rowItems.length) % rowItems.length;
+                newIndex = rowItems[pos];
+            }
+        } else if ((keycode == 38 || keycode == 40) && rows.length > 1) {
+            let targetRow = (rowIndex + (keycode == 40 ? 1 : -1) + rows.length) % rows.length;
+            let currentRect = rects[current];
+            let currentCenterX = currentRect ? currentRect.centerX : 0;
+            let best = rows[targetRow].indexes[0], bestDistance = Infinity;
+            for (let k = 0; k < rows[targetRow].indexes.length; k++) {
+                let idx = rows[targetRow].indexes[k];
+                let rect = rects[idx];
+                let distance = rect ? Math.abs(rect.centerX - currentCenterX) : 0;
+                if (distance < bestDistance) { bestDistance = distance; best = idx; }
+            }
+            newIndex = best;
+        }
+        if (newIndex != current) {
+            core.status.event.selection = newIndex;
+            core.playSound('光标移动');
+            core.ui.drawChoices(core.status.event.ui.text, core.status.event.ui.choices, core.status.event.ui.width, null, true);
+        }
+        return;
+    }
     if (keycode == 38) {
         core.status.event.selection--;
         core.playSound('光标移动');
@@ -934,8 +982,18 @@ actions.prototype._keyDownChoices = function (keycode) {
 }
 
 // 移动光标
-actions.prototype._onMoveChoices = function (x, y) {
-    if (this._out(x)) return;
+actions.prototype._onMoveChoices = function (x, y, px, py) {
+    let data = core.status.event.data;
+    let isMultiChoices = data && data.current && core.status.event.ui && core.status.event.ui.multiChoices;
+    if (!isMultiChoices && this._out(x)) return;
+    if (isMultiChoices) {
+        let index = this._getMultiChoicesIndex(px, py);
+        if (index < 0 || index == core.status.event.selection) return;
+        core.status.event.selection = index;
+        core.playSound('光标移动');
+        core.ui.drawChoices(core.status.event.ui.text, core.status.event.ui.choices, core.status.event.ui.width, null, true);
+        return;
+    }
     var choices = core.status.event.ui.choices;
     var topIndex = this._getChoicesTopIndex(choices.length);
     if (y >= topIndex && y < topIndex + choices.length) {
@@ -1063,7 +1121,7 @@ actions.prototype._clickAction_text = function () {
 }
 
 ////// 自定义事件时的点击操作 //////
-actions.prototype._clickAction = function (x, y, px, py) {
+actions.prototype._clickAction = function (x, y, px, py, choiceIndex) {
     if (core.status.event.data.type == 'text') {
         return this._clickAction_text();
     }
@@ -1091,28 +1149,34 @@ actions.prototype._clickAction = function (x, y, px, py) {
         var data = core.status.event.data.current;
         var choices = data.choices;
         if (choices.length == 0) return;
-        if (this._out(x)) return;
+        let isMultiChoices = data.multiChoices || (core.status.event.ui && core.status.event.ui.multiChoices);
+        if (!isMultiChoices && this._out(x)) return;
+        var index = -1;
+        if (isMultiChoices) {
+            index = choiceIndex != null ? choiceIndex : this._getMultiChoicesIndex(px, py);
+        } else {
             var topIndex = this._getChoicesTopIndex(choices.length);
-            if (y >= topIndex && y < topIndex + choices.length) {
-                var choice = choices[y - topIndex];
-                if (choice.need != null && choice.need != '' && !core.calValue(choice.need)) {
-                    core.playSound('操作失败');
-                    core.drawTip("无法选择此项");
-                    return;
-                }
-                clearTimeout(core.status.event.interval);
-                var timeout = Math.max(0, core.status.event.timeout - new Date().getTime()) || 0;
-                delete core.status.event.timeout;
-                core.setFlag('timeout', timeout);
-                // 对全局商店特殊处理
-                var index = y - topIndex;
-                if (index == choices.length - 1 && core.hasFlag('@temp@shop')) {
-                    index = -1;
-                }
-                core.status.route.push("choices:" + (100 * timeout + index));
-                core.insertAction(choice.action);
-                core.doAction();
+            if (y >= topIndex && y < topIndex + choices.length) index = y - topIndex;
+        }
+        if (index >= 0 && index < choices.length) {
+            var choice = choices[index];
+            if (choice.need != null && choice.need != '' && !core.calValue(choice.need)) {
+                core.playSound('操作失败');
+                core.drawTip("无法选择此项");
+                return;
             }
+            clearTimeout(core.status.event.interval);
+            var timeout = Math.max(0, core.status.event.timeout - new Date().getTime()) || 0;
+            delete core.status.event.timeout;
+            core.setFlag('timeout', timeout);
+            // 对全局商店特殊处理
+            if (index == choices.length - 1 && core.hasFlag('@temp@shop')) {
+                index = -1;
+            }
+            core.status.route.push("choices:" + (100 * timeout + index));
+            core.insertAction(choice.action);
+            core.doAction();
+        }
         return;
     }
 

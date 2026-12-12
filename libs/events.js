@@ -2111,7 +2111,7 @@ events.prototype._action_choices = function (data, x, y, prefix) {
             data.choices[i] = { "text": data.choices[i] };
         data.choices[i].text = core.replaceText(data.choices[i].text, prefix);
     }
-    core.ui.drawChoices(core.replaceText(data.text, prefix), data.choices, data.width);
+    core.ui.drawChoices(core.replaceText(data.text, prefix), data.choices, data.width, null, data.multiChoices);
 }
 
 events.prototype.__action_choices_replaying = function (data, index) {

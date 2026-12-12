@@ -1770,10 +1770,10 @@ ui.prototype.textImage = function (content, lineHeight) {
 }
 
 ////// 绘制一个选项界面 //////
-ui.prototype.drawChoices = function (content, choices, width, ctx) {
+ui.prototype.drawChoices = function (content, choices, width, ctx, multiChoices) {
     choices = core.clone(choices || []);
 
-    core.status.event.ui = { "text": content, "choices": choices, "width": width };
+    core.status.event.ui = { "text": content, "choices": choices, "width": width, "multiChoices": !!multiChoices || choices.some(function (choice) { return choice && choice.inline; }) };
     this.clearUI();
 
     content = core.replaceText(content || "");
@@ -1810,14 +1810,31 @@ ui.prototype._drawChoices_getHorizontalPosition = function (titleInfo, choices, 
         if (choices[i].icon != null) choices[i].width += 28;
         width = Math.max(width, choices[i].width + 30);
     }
+    // 根据“并排”标记把选项分行；一排放不下时自动换行
+    let rows = [], currentRow = [], currentRowWidth = 0, maxRowWidth = core._PX_ - 40;
+    for (let i = 0; i < choices.length; i++) {
+        let choiceWidth = choices[i].width;
+        if (currentRow.length > 0 && (!choices[i].inline || currentRowWidth + 24 + choiceWidth > maxRowWidth)) {
+            rows.push({ "indexes": currentRow, "width": currentRowWidth });
+            currentRow = [];
+            currentRowWidth = 0;
+        }
+        if (currentRow.length > 0) currentRowWidth += 24;
+        currentRowWidth += choiceWidth;
+        currentRow.push(i);
+    }
+    if (currentRow.length > 0) rows.push({ "indexes": currentRow, "width": currentRowWidth });
+    let contentWidth = 0;
+    for (let i = 0; i < rows.length; i++) contentWidth = Math.max(contentWidth, rows[i].width);
+    width = Math.max(width, contentWidth + 30);
     var left = (core._PX_ - width) / 2, right = left + width;
     var content_left = left + (titleInfo.icon == null ? 15 : 60), validWidth = right - content_left - 10;
 
-    return { left: left, right: right, width: width, content_left: content_left, validWidth: validWidth };
+    return { left: left, right: right, width: width, content_left: content_left, validWidth: validWidth, rows: rows };
 }
 
 ui.prototype._drawChoices_getVerticalPosition = function (titleInfo, choices, hPos) {
-    var length = choices.length;
+    var length = hPos.rows ? hPos.rows.length : choices.length;
     var height = 32 * (length + 2), bottom = core._PY_ / 2 + height / 2;
     if (length % 2 == 0) bottom += 16;
     var offset = 0;
@@ -1885,49 +1902,69 @@ ui.prototype._drawChoices_drawChoices = function (choices, isWindowSkin, hPos, v
     // 选项
     core.setTextAlign(ctx, 'center');
     core.setFont(ctx, this._buildFont(17, true));
-    for (var i = 0; i < choices.length; i++) {
-        var color = core.arrayToRGBA(choices[i].color || core.status.textAttribute.text);
-        if (main.mode == 'play' && choices[i].need != null && choices[i].need != '' && !core.calValue(choices[i].need)) color = '#999999';
-        core.setFillStyle(ctx, color);
-        var offset = core._PX_ / 2;
-        let textHasTemplate = /\\(?:i|c|r|d|e|g|z|n)|\n/.test(choices[i].text);
-        let textWidth = choices[i].width - (choices[i].icon != null ? 28 : 0);
-        if (choices[i].icon != null) {
-            var iconInfo = this._getDrawableIconInfo(choices[i].icon), image = iconInfo[0], icon = iconInfo[1];
-            if (image != null) {
-                core.drawImage(ctx, image, 0, 32 * icon, 32, 32,
-                    core._PX_ / 2 - choices[i].width / 2, vPos.choice_top + 32 * i - 17, 22, 22);
-                if (textHasTemplate) offset = core._PX_ / 2 - choices[i].width / 2 + 28;
-                else offset += 14;
-            } else if (textHasTemplate) offset = core._PX_ / 2 - textWidth / 2;
+    var rows = hPos.rows || [{ "indexes": [], "width": 0 }];
+    var choiceRects = [];
+    for (var rowIndex = 0; rowIndex < rows.length; rowIndex++) {
+        var row = rows[rowIndex].indexes;
+        var startX = core._PX_ / 2 - rows[rowIndex].width / 2;
+        var baseline = vPos.choice_top + 32 * rowIndex;
+        var cursor = startX;
+        for (var k = 0; k < row.length; k++) {
+            var i = row[k];
+            var choiceWidth = choices[i].width;
+            var centerX = cursor + choiceWidth / 2;
+            choiceRects[i] = {
+                "x": cursor - 5, "y": baseline - 20, "width": choiceWidth + 10, "height": 28,
+                "centerX": centerX, "baseline": baseline
+            };
+            var color = core.arrayToRGBA(choices[i].color || core.status.textAttribute.text);
+            if (main.mode == 'play' && choices[i].need != null && choices[i].need != '' && !core.calValue(choices[i].need)) color = '#999999';
+            core.setFillStyle(ctx, color);
+            var offset = centerX;
+            let textHasTemplate = /\\(?:i|c|r|d|e|g|z|n)|\n/.test(choices[i].text);
+            let textWidth = choices[i].width - (choices[i].icon != null ? 28 : 0);
+            if (choices[i].icon != null) {
+                var iconInfo = this._getDrawableIconInfo(choices[i].icon), image = iconInfo[0], icon = iconInfo[1];
+                if (image != null) {
+                    core.drawImage(ctx, image, 0, 32 * icon, 32, 32,
+                        centerX - choices[i].width / 2, baseline - 17, 22, 22);
+                    if (textHasTemplate) offset = centerX - choices[i].width / 2 + 28;
+                    else offset += 14;
+                } else if (textHasTemplate) offset = centerX - textWidth / 2;
+            }
+            if (textHasTemplate) {
+                if (choices[i].icon == null) offset = centerX - textWidth / 2;
+                this.drawTextContent(ctx, choices[i].text, {
+                    left: offset, top: baseline - 16,
+                    maxWidth: textWidth,
+                    fontSize: 17, bold: true, color: color
+                });
+            } else core.fillText(ctx, choices[i].text, offset, baseline, color);
+
+            cursor += choiceWidth + 24;
         }
-        if (textHasTemplate) {
-            if (choices[i].icon == null) offset = core._PX_ / 2 - textWidth / 2;
-            this.drawTextContent(ctx, choices[i].text, {
-                left: offset, top: vPos.choice_top + 32 * i - 16,
-                maxWidth: textWidth,
-                fontSize: 17, bold: true, color: color
-            });
-        } else core.fillText(ctx, choices[i].text, offset, vPos.choice_top + 32 * i, color);
     }
+    core.status.event.ui.choiceRows = rows;
+    core.status.event.ui.choiceRects = choiceRects;
 
     if (choices.length > 0 && core.status.event.selection != 'none') {
         core.status.event.selection = core.status.event.selection || 0;
         while (core.status.event.selection < 0) core.status.event.selection += choices.length;
         while (core.status.event.selection >= choices.length) core.status.event.selection -= choices.length;
-        var len = choices[core.status.event.selection].width;
-        if (isWindowSkin) {
-            if (hasCtx) {
-                this._drawSelector(ctx, core.status.textAttribute.background,
-                    len + 10, 28, core._PX_ / 2 - len / 2 - 5, vPos.choice_top + 32 * core.status.event.selection - 20);
-            } else {
-                this._drawWindowSelector(core.status.textAttribute.background,
-                    core._PX_ / 2 - len / 2 - 5, vPos.choice_top + 32 * core.status.event.selection - 20, len + 10, 28);
+        var rect = choiceRects[core.status.event.selection];
+        if (rect) {
+            if (isWindowSkin) {
+                if (hasCtx) {
+                    this._drawSelector(ctx, core.status.textAttribute.background,
+                        rect.width, rect.height, rect.x, rect.y);
+                } else {
+                    this._drawWindowSelector(core.status.textAttribute.background,
+                        rect.x, rect.y, rect.width, rect.height);
+                }
             }
+            else
+                core.strokeRoundRect(ctx, rect.x, rect.y, rect.width, rect.height, 6, core.status.globalAttribute.selectColor, 2);
         }
-        else
-            core.strokeRoundRect(ctx, core._PX_ / 2 - len / 2 - 5, vPos.choice_top + 32 * core.status.event.selection - 20,
-                len + 10, 28, 6, core.status.globalAttribute.selectColor, 2);
     }
 }
 
