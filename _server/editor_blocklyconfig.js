@@ -112,6 +112,14 @@ editor_blocklyconfig=(function(){
           '剑','','',null,'','',MotaActionFunctions.actionParser.parseList([{"type": "openDoor", "loc": [3,3]}]),
         ])
       ]),
+      MotaActionBlocks['multiChoices_s'].xmlText([
+        '选择剑或者盾','流浪者','man',0,'',MotaActionBlocks['multiChoicesContext'].xmlText([
+          '剑','','',null,'','','FALSE',MotaActionFunctions.actionParser.parseList([{"type": "openDoor", "loc": [3,3]}]),
+          MotaActionBlocks['multiChoicesContext'].xmlText([
+            '盾','','',null,'','','TRUE',MotaActionFunctions.actionParser.parseList([{"type": "openDoor", "loc": [3,4]}]),
+          ])
+        ])
+      ]),
       MotaActionBlocks['win_s'].xmlText(),
       MotaActionBlocks['lose_s'].xmlText(),
       MotaActionBlocks['restart_s'].xmlText(),

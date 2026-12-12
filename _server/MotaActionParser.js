@@ -858,16 +858,26 @@ ActionParser.prototype.parseAction = function() {
         case_caseList,this.next], /* isShadow */false, /*comment*/ null, /*collapsed*/ data._collapsed, /*disabled*/ data._disabled);
       break;
     case "choices": // 提供选项
+      let isMultiChoices = data.multiChoices ? true : false;
+      for (let i = 0; i < data.choices.length; ++i) {
+        if (data.choices[i] && data.choices[i].inline) isMultiChoices = true;
+      }
       var text_choices = null;
       for(var ii=data.choices.length-1,choice;choice=data.choices[ii];ii--) {
         choice.color = this.Colour(choice.color);
-        text_choices=MotaActionFunctions.xmlText('choicesContext', [
-          choice.text,choice.icon,choice.color,'rgba('+choice.color+')',choice.need||'',choice.condition||'',this.insertActionList(choice.action),text_choices],
-           /* isShadow */false, /*comment*/ null, /*collapsed*/ choice._collapsed, /*disabled*/ choice._disabled);
+        if (isMultiChoices) {
+          text_choices=MotaActionFunctions.xmlText('multiChoicesContext', [
+            choice.text,choice.icon,choice.color,'rgba('+choice.color+')',choice.need||'',choice.condition||'',!!choice.inline,this.insertActionList(choice.action),text_choices],
+             /* isShadow */false, /*comment*/ null, /*collapsed*/ choice._collapsed, /*disabled*/ choice._disabled);
+        } else {
+          text_choices=MotaActionFunctions.xmlText('choicesContext', [
+            choice.text,choice.icon,choice.color,'rgba('+choice.color+')',choice.need||'',choice.condition||'',this.insertActionList(choice.action),text_choices],
+             /* isShadow */false, /*comment*/ null, /*collapsed*/ choice._collapsed, /*disabled*/ choice._disabled);
+        }
       }
       if (!this.isset(data.text)) data.text = '';
       var info = this.getTitleAndPosition(data.text);
-      this.next = MotaActionFunctions.xmlText('choices_s', [
+      this.next = MotaActionFunctions.xmlText(isMultiChoices ? 'multiChoices_s' : 'choices_s', [
         info[3],info[0],info[1],data.timeout||0,data.width,text_choices,this.next], /* isShadow */false, /*comment*/ null, /*collapsed*/ data._collapsed, /*disabled*/ data._disabled);
       break;
     case "for": // 循环遍历

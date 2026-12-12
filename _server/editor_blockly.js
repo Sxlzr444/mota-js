@@ -311,6 +311,7 @@ editor_blockly = function () {
                 case 'text_1_s':
                 case 'text_2_s':
                 case 'choices_s':
+                case 'multiChoices_s':
                 case 'confirm_s':
                     if (!_isTextAttributeSet) {
                         alert('警告！你尚未设置用于预览的剧情文本的属性，将采用默认属性进行预览。\n你可以双击“设置剧情文本的属性”事件来设置用于预览的属性。');
@@ -939,9 +940,9 @@ editor_blockly = function () {
 
     editor_blockly.isBlockCollapsedSupported = function (block) {
         var supportedDisabledBlocks = [
-            'text_0_s', 'text_1_s', 'text_2_s', 'if_s', 'if_1_s', 'confirm_s', 'switch_s', 'choices_s',
+            'text_0_s', 'text_1_s', 'text_2_s', 'if_s', 'if_1_s', 'confirm_s', 'switch_s', 'choices_s', 'multiChoices_s',
             'for_s', 'forEach_s', 'while_s', 'dowhile_s', 'wait_s', 'previewUI_s',
-            'waitContext_1', 'waitContext_2', 'waitContext_3', 'switchCase', 'choicesContext'
+            'waitContext_1', 'waitContext_2', 'waitContext_3', 'switchCase', 'choicesContext', 'multiChoicesContext'
         ];
         return supportedDisabledBlocks.indexOf(block.type || "") >= 0;
     }

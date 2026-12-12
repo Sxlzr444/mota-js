@@ -916,6 +916,7 @@ action
     |   input_s
     |   input2_s
     |   choices_s
+    |   multiChoices_s
     |   confirm_s
     |   callBook_s
     |   callSave_s
@@ -2851,6 +2852,58 @@ IdString_0 = IdString_0?(', "icon": "'+IdString_0+'"'):'';
 var collapsed=block.isCollapsed()?', "_collapsed": true':'';
 var disabled=block.isEnabled()?'':', "_disabled": true';
 var code = '{"text": "'+EvalString_0+'"'+IdString_0+ColorString_0+EvalString_1+EvalString_2+collapsed+disabled+', "action": [\n'+action_0+']},\n';
+return code;
+*/;
+
+multiChoices_s
+    :   '多重选择' ':' EvalString_Multi? BGNL? '标题' EvalString? '图像' IdString? '超时毫秒数' Int '宽度' IntString? BGNL? Newline multiChoicesContext+ BEND Newline
+
+
+/* multiChoices_s
+tooltip : multiChoices: 给用户提供可横排的选项
+helpUrl : /_docs/#/instruction
+previewBlock : true
+default : ["","流浪者","trader",0,'']
+allIds : ['IdString_0']
+var title='';
+if (EvalString_0==''){
+    if (IdString_0=='')title='';
+    else title='\\t['+IdString_0+']';
+} else {
+    if (IdString_0=='')title='\\t['+EvalString_0+']';
+    else title='\\t['+EvalString_0+','+IdString_0+']';
+}
+EvalString_Multi_0 = title+EvalString_Multi_0;
+EvalString_Multi_0 = EvalString_Multi_0 ?(', "text": "'+EvalString_Multi_0+'"'):'';
+Int_0 = Int_0 ? (', "timeout": '+Int_0) : '';
+IntString_0 = IntString_0 ? (', "width": ' + IntString_0) : '';
+var code = ['{"type": "choices", "multiChoices": true',EvalString_Multi_0,Int_0,IntString_0,
+    block.isCollapsed()?', "_collapsed": true':'',
+    block.isEnabled()?'':', "_disabled": true',
+    ', "choices": [\n',
+    multiChoicesContext_0,
+']},\n'].join('');
+return code;
+*/;
+
+multiChoicesContext
+    :   '子选项' EvalString '图标' IdString? '颜色' ColorString? Colour '启用条件' EvalString? '出现条件' EvalString? '并排' Bool BGNL? Newline action+
+
+
+/* multiChoicesContext
+tooltip : 多重选择的子选项（勾选“并排”时与上一项排在同一行）
+helpUrl : /_docs/#/instruction
+default : ["提示文字:红钥匙","","","","","",false]
+allIds : ['IdString_0']
+colour : this.subColor
+ColorString_0 = ColorString_0 ? (', "color": ['+ColorString_0+']') : '';
+EvalString_1 = EvalString_1 && (', "need": "'+EvalString_1+'"');
+EvalString_2 = EvalString_2 && (', "condition": "'+EvalString_2+'"');
+IdString_0 = IdString_0?(', "icon": "'+IdString_0+'"'):'';
+Bool_0 = Bool_0 ? ', "inline": true' : '';
+var collapsed=block.isCollapsed()?', "_collapsed": true':'';
+var disabled=block.isEnabled()?'':', "_disabled": true';
+var code = '{"text": "'+EvalString_0+'"'+IdString_0+ColorString_0+EvalString_1+EvalString_2+Bool_0+collapsed+disabled+', "action": [\n'+action_0+']},\n';
 return code;
 */;
 
