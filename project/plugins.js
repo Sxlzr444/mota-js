@@ -28,6 +28,29 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
                     + "玩家结束流血状态前，造成的所有伤害提高" + params.perAttackRaise + "%。\n"
                     + "冷却时间：" + params.cooldown + "回合。";
             },
+			"报劣质鞋之仇": function () {
+				/** 将flag转换为数字 */
+				let process = Number(core.getFlag("shoeSeller", 1));
+				let dynamicText = "[错误：报劣质鞋之仇的剧情进度获取异常]";
+				check: {
+					if (process <= 1) {
+						dynamicText = "可足裂流血不止，必须先想办法缓解脚伤。\n";
+						break check;
+					}
+					if (process === 2) {
+						dynamicText = "本人的足已经痊愈，是时候找那鞋贩子报仇了！\n";
+						break check;
+					}
+					if (process >= 3) {
+						dynamicText = "本人的足已经痊愈，但让那鞋贩子跑了！\n总有一天我要找到他。\n"
+						break check;
+					}
+				}
+				// 控制码必须写成 \\ 转义：\d 切换加粗，\r[red] 变色
+				return "那妖派鞋贩子，乘人之危，竟敢强买强卖劣质鞋，导致我足裂！\n"
+					+ "\\d\\r[red]既使我足裂，宁教他头全？\\r\\d\n"
+					+ dynamicText;
+			},
         };
 
         /** 取单个关键字的值，未定义返回 null */
@@ -85,174 +108,6 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
             return renderText(originalReplaceText.call(core, text, prefix));
         };
     },
-
-    "_discarded_bleed": function () { return false;
-		/**
-		 * 一条流血效果的记录
-		 * @typedef {Object} bleedLog
-		 * @property {number} turns		剩余回合数
-		 * @property {number} HpPoints  每回合让玩家受到的伤害
-		 */
-
-		/** 只读属性被赋值时的统一提示，不中断程序 
-		 * @returns {void} 
-		*/
-		let readonlyWarn = function () {
-			console.warn("此属性只读，无法直接设置，请使用内置的方法操作");
-		};
-		/**
-		 * 创建一个 bleed 对象  
-		 * source 为 null 时读写 core.status.hero.bleed（真实存档）；  
-		 * source 为数组时使用这份内存副本，所有读写都与存档完全隔离，供伤害模拟使用  
-		 * @param {bleedLog[]|null} source 初始流血记录，null 表示使用真实存档
-		 * @returns {Object} 拥有全部 bleed 属性和方法的对象
-		 */
-		let createBleed = function (source) {
-			let isCopy = source !== null;
-			let localLogs = isCopy ? source.map(function (log) {
-				return { turns: log.turns, HpPoints: log.HpPoints };
-			}) : null;
-			/** 内部专用：取得（并在必要时初始化）真正存放的流血记录数组，外部无法调用 
-			 * @returns {bleedLog[]}
-			*/
-			let getLogs = function () {
-				if (isCopy) return localLogs;
-				if (!core.status || !core.status.hero) return [];
-				let logs = core.status.hero.bleed;
-				if (!Array.isArray(logs)) {
-					logs = [];
-					core.status.hero.bleed = logs;
-				}
-				return logs;
-			};
-			/** 内部专用：写回流血记录数组，外部无法调用 
-			 * @param {bleedLog[]} v 写入的流血记录
-			 * @returns {boolean} 写入是否成功
-			*/
-			let setLogs = function (v) {
-				if (isCopy) {
-					localLogs = Array.isArray(v) ? v : [];
-					return true;
-				}
-				if (!core.status || !core.status.hero) return false;
-				core.status.hero.bleed = Array.isArray(v) ? v : [];
-				return true;
-			};
-			return {
-				/**
-				 * 记录所有当前生效的流血效果  
-				 * 这里返回只读快照，请通过内置方法修改
-				 * @type {bleedLog[]}
-				 */
-				get logs() {
-					return getLogs().map(function (log) {
-						return { turns: log.turns, HpPoints: log.HpPoints };
-					});
-				},
-				/** 只读，请通过给出的外部方法修改 */
-				set logs(v) {
-					readonlyWarn();
-				},
-
-				/** @returns {boolean}	玩家当前是否处于流血状态 */
-				"isBleeding": function() {
-					return getLogs().length > 0;
-				},
-
-				/** 流血效果的剩余回合数  
-				 * @returns {number}	当前所有生效的流血效果中，剩余回合数最长的那个，即为流血效果的剩余回合数
-				 */
-				get turnsLeft() {
-					if (this.isBleeding() !== true) return 0;
-					return Math.max(...getLogs().map(log => log.turns));
-				},
-				/** 只读，仅给出提示 */
-				set turnsLeft(v) {
-					readonlyWarn();
-				},
-
-				/** 下一回合中玩家将受到的流血效果之总伤害
-				 * @returns {number}	当前所有生效的流血效果中，每回合造成的伤害之总和，即为下一回合中玩家将受到的流血效果之总伤害
-				 */
-				get nextTurnDealt() {
-					if (this.isBleeding() !== true) return 0;
-					let j = 0;
-					let sum = 0;
-					let logs = getLogs();
-					while (j<logs.length) {
-						sum += logs[j].HpPoints;
-						j += 1;
-					}
-					return sum;
-				},
-				/** 只读，仅给出提示 */
-				set nextTurnDealt(v) {
-					readonlyWarn();
-				},
-				
-				/**
-				 * 令当前所有生效的流血效果减少一回合持续时间  
-				 * 并清除所有持续回合数等于 0 的流血效果记录
-				 * @returns {void}
-				 */
-				"reduceOneTurn": function() {
-					if (this.isBleeding() !== true) {
-						return;
-					}
-					let j = 0;
-					let logs = getLogs();
-					while (j<logs.length) {
-						logs[j].turns -= 1;
-						j += 1;
-					}
-					setLogs(logs.filter(log => log.turns > 0));
-				},
-				/**
-				 * 添加一条流血效果  
-				 * @param {number} thisTurns	该流血效果持续的回合数，必须是大于 0 的整数，或 Infinity（永久生效）
-				 * @param {number} thisHpPoints	该流血效果每回合造成的伤害，必须是大于 0 的有限数值，允许小数，不允许 Infinity
-				 * @returns {boolean} 添加是否成功，不成功则添加无效
-				 */
-				"add": function (thisTurns, thisHpPoints) {
-					// 两个参数都必须是 number；回合数允许正整数或 Infinity，伤害必须是正的有限数
-					let isTurnsValid = typeof thisTurns === 'number' && thisTurns > 0
-						&& (Number.isInteger(thisTurns) || thisTurns === Infinity);
-					let isHpPointsValid = typeof thisHpPoints === 'number'
-						&& Number.isFinite(thisHpPoints) && thisHpPoints > 0;
-					if (!isTurnsValid || !isHpPointsValid) {
-						console.warn("回合数 thisTurns 和每回合流血伤害 thisHpPoints 并非都是合法数值，设置无效。");
-						return false;
-					}
-					return setLogs(getLogs().concat([{ turns: thisTurns, HpPoints: thisHpPoints }]));
-				},
-				/**
-				 * 复制出一个独立的模拟用 bleed 对象  
-				 * 拥有与当前对象完全相同的属性和方法，但状态放在内存中，读写都不会碰存档  
-				 * @returns {Object} 模拟用的 bleed 副本
-				 */
-				"clone": function () {
-					return createBleed(getLogs());
-				},
-				/**
-				 * 把模拟结束后每一条流血效果的最终值写回本对象  
-				 * 真实对象调用时写回存档；副本调用时只影响副本  
-				 * @param {bleedLog[]} logs 战后每条流血效果的最终值，非数组时忽略本次写入
-				 * @returns {boolean} 是否写入成功
-				 */
-				"applyBattleResult": function (logs) {
-					if (!Array.isArray(logs)) return false;
-					let validLogs = logs.filter(function (log) {
-						return log && typeof log.turns === 'number' && log.turns > 0
-							&& typeof log.HpPoints === 'number' && Number.isFinite(log.HpPoints) && log.HpPoints > 0;
-					});
-					return setLogs(validLogs.map(function (log) {
-						return { turns: log.turns, HpPoints: log.HpPoints };
-					}));
-				},
-			};
-		};
-		this.bleed = createBleed(null);
-	},
     
 	"bleed": function () {
 		// 重要！如果游戏中出现了数值特别大的情况，需要写入超过2^53-1的数值，这里不支持，自求多福吧！ //
