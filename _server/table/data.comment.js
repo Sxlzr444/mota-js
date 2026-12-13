@@ -304,6 +304,20 @@ var data_comment_c456ea59_6018_45ef_8bcc_211a24c627dc = {
 							"_type": "textarea",
 							"_data": "初始经验"
 						},
+						"strength": {
+							"_leaf": true,
+							"_type": "textarea",
+							"_range": "thiseval==~~thiseval && thiseval>=0",
+							"_docs": "韧性",
+							"_data": "初始韧性（减伤属性，越高越好）\n战斗时按 减伤比例 = 韧性 / (韧性 + 韧性效果系数) 减免受到的伤害；0表示没有减伤"
+						},
+						"strengthFactor": {
+							"_leaf": true,
+							"_type": "textarea",
+							"_range": "thiseval==~~thiseval && thiseval>0",
+							"_docs": "韧性系数",
+							"_data": "韧性效果系数（对应functions.js中的STRENGTH_FACTOR，默认100）\n减伤比例 = 韧性 / (韧性 + 该系数)；系数越小，相同韧性下的减伤越强"
+						},
 						"equipment": {
 							"_leaf": true,
 							"_type": "textarea",
@@ -572,6 +586,7 @@ var data_comment_c456ea59_6018_45ef_8bcc_211a24c627dc = {
 							"魔力",
 							"<br>攻击",
 							"防御",
+							"韧性",
 							"<br>护盾",
 							"金币",
 							"<br>经验",
@@ -592,6 +607,7 @@ var data_comment_c456ea59_6018_45ef_8bcc_211a24c627dc = {
 							"enableMana",
 							"enableAtk",
 							"enableDef",
+							"enableStrength",
 							"enableMDef",
 							"enableMoney",
 							"enableExp",

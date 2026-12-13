@@ -68,6 +68,9 @@ var functions_d6ad677b_427a_4623_b50f_a445a3b0ef8a =
 			core.status.played = true;
 			// 初始化人物，图标，统计信息
 			core.status.hero = core.clone(hero);
+			// 韧性属性：新开游戏和读档都会走到这里；老存档没有该项时回退到“全塔属性-firstData-hero-初始韧性”
+			if (core.status.hero.strength == null)
+				core.status.hero.strength = +core.firstData.hero.strength || 0;
 			window.hero = core.status.hero;
 			window.flags = core.status.hero.flags;
 			core.events.setHeroIcon(core.status.hero.image, true);
@@ -851,6 +854,7 @@ var functions_d6ad677b_427a_4623_b50f_a445a3b0ef8a =
 				atk: core.getRealStatusOrDefault(heroData, 'atk'),
 				def: core.getRealStatusOrDefault(heroData, 'def'),
 				mdef: core.getRealStatusOrDefault(heroData, 'mdef'),
+				strength: core.getRealStatusOrDefault(heroData, 'strength'),
 				bleed: core.plugin?.bleed.clone(), // 模拟用的 bleed 副本，所有流血读写只作用于副本，不碰存档
 			};
 
@@ -859,6 +863,7 @@ var functions_d6ad677b_427a_4623_b50f_a445a3b0ef8a =
 			hero.atk = Math.max(0, hero.atk);
 			hero.def = Math.max(0, hero.def);
 			hero.mdef = Math.max(0, hero.mdef);
+			hero.strength = Math.max(0, hero.strength);
 
 			// 怪物的各项数据
 			// 对坚固模仿等处理扔到了脚本编辑-getEnemyInfo之中
@@ -928,37 +933,19 @@ var functions_d6ad677b_427a_4623_b50f_a445a3b0ef8a =
 			if (mon.piece>=1) {mon.piece=1}; //穿刺比例不得超过100%
 
 			/** 本场战斗中临时有效的玩家属性。 */
-			let heroInCombat = {
-				atk: hero.atk,
-				def: hero.def,
-				mdef: hero.mdef,
-				hp: hero.hp,
-			};
+			let heroInCombat = Object.assign({}, hero);
+
 			/** 本场战斗中临时有效的怪物属性。 */
-			let monInCombat = {
-				atk: mon.atk,
-				def: mon.def,
-				hp: mon.hp,
-				piece: mon.piece,
-				special: mon.special,
-				nextHp: mon.nextHp ?? mon.hp, //怪物战前要扣减hp时，这个值为扣减后的真实hp。
-			};
+			let monInCombat = Object.assign({}, mon);
+			monInCombat.nextHp = mon.nextHp ?? mon.hp; //怪物战前要扣减hp时，这个值为扣减后的真实hp。
+
 			/** 本回合中临时有效的玩家属性。 */
-			let heroInTurn = {
-				atk: heroInCombat.atk,
-				def: heroInCombat.def,
-				mdef: heroInCombat.mdef,
-				hp: heroInCombat.hp
-			};
+			let heroInTurn = Object.assign({}, heroInCombat);
+
 			/** 本回合中临时有效的怪物属性。 */
-			let monInTurn = {
-				atk: monInCombat.atk,
-				def: monInCombat.def,
-				hp: monInCombat.hp,
-				piece: monInCombat.piece,
-				special: mon.special,
-				nextHp: monInCombat.nextHp ?? monInCombat.hp, //怪物战前要扣减hp时，这个值为扣减后的真实hp。
-			};
+			let monInTurn = Object.assign({}, monInCombat);
+			monInTurn.nextHp = monInCombat.nextHp ?? monInCombat.hp; //怪物战前要扣减hp时，这个值为扣减后的真实hp。
+
 			/** 怪物对勇士造成的总伤害（返回值）。 */
 			let damage = 0;
 			/** 战前额外伤害，用于旧版伤害信息返回字段。 */
@@ -1352,15 +1339,34 @@ var functions_d6ad677b_427a_4623_b50f_a445a3b0ef8a =
 				if (twinActived==true) heroDealtOfThisTurn += calTurnDealt();
 				damage += heroDealtOfThisTurn;
 			}
+
+			// 坚韧减伤计算
+			/** STRENGTH_FACTOR为坚韧的效果系数，注释中简写作 s  
+			 * 减伤比例 r = str / (s + str)，其中 str 是玩家当前坚韧属性值  
+			 * 效果系数越低，坚韧效果越好 */
+			// 可在“全塔属性-firstData-hero-韧性效果系数（strengthFactor）”中调整，未填写或不大于0时默认取100
+			const STRENGTH_FACTOR = +core.firstData.hero.strengthFactor > 0 ? +core.firstData.hero.strengthFactor : 100;
+			/** 坚韧的真实减伤比例 */
+			let reduceRatio = 0;
+			if (hero.strength) { 
+				reduceRatio = hero.strength / (hero.strength + STRENGTH_FACTOR);
+				console.log(reduceRatio);
+				damage = perReduce(damage, reduceRatio);
+			}
+
 			// 魔防抵消普通战斗伤害；关闭负伤时普通伤害不低于零。
 			damage -= hero.mdef;
 			if (!core.flags.enableNegativeDamage && damage < 0)
 				damage = 0;
-			// 固伤和仇恨不受魔防抵消。
-			if (core.hasSpecial(mon.special, 22))
-				damage += enemyData.damage != null ? enemyData.damage : 0;
-			if (core.hasSpecial(mon.special, 17))
-				damage += core.getFlag('hatred', 0);
+
+			// 固伤和仇恨不受魔防抵消。(取消！为什么不抵消？?????)
+			canceled: {
+				break canceled;
+				if (core.hasSpecial(mon.special, 22))
+					damage += enemyData.damage != null ? enemyData.damage : 0;
+				if (core.hasSpecial(mon.special, 17))
+					damage += core.getFlag('hatred', 0);
+			}
 
 			return {
 				"mon_hp": Math.floor(mon.hp),
@@ -1685,6 +1691,7 @@ var functions_d6ad677b_427a_4623_b50f_a445a3b0ef8a =
 				mana: "魔力",
 				atk: "攻击",
 				def: "防御",
+				strength: "韧性",
 				mdef: "护盾",
 				money: "金币",
 				exp: "经验",
@@ -1771,7 +1778,7 @@ var functions_d6ad677b_427a_4623_b50f_a445a3b0ef8a =
 			core.setStatusBarInnerHTML('lv', core.getLvName());
 
 			// 设置生命上限、生命值、攻防护盾金币和经验值
-			var statusList = ['hpmax', 'hp', 'mana', 'atk', 'def', 'mdef', 'money', 'exp'];
+			var statusList = ['hpmax', 'hp', 'mana', 'atk', 'def', 'strength', 'mdef', 'money', 'exp'];
 			statusList.forEach(function (item) {
 				// 向下取整
 				core.status.hero[item] = Math.floor(core.status.hero[item]);

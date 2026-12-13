@@ -3250,6 +3250,7 @@ control.prototype._shouldDisplayStatus = function (id) {
         case 'mana': return obj.enableMana;
         case 'atk': return obj.enableAtk;
         case 'def': return obj.enableDef;
+        case 'strength': return obj.enableStrength;
         case 'mdef': return obj.enableMDef;
         case 'money': return obj.enableMoney;
         case 'exp': return obj.enableExp && !obj.levelUpLeftMode;
