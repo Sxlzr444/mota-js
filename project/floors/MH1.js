@@ -12,7 +12,19 @@ main.floors.MH1=
     "images": [],
     "ratio": 1,
     "defaultGround": "ground",
-    "firstArrive": [],
+    "firstArrive": [
+        "\t[神人]真臭！\n我新买的鞋子也弄脏了。",
+        "\t[神人]（真是死要面子活受罪…\n我神人怎么想起来钻井盖的？）",
+        "\t[神人]不过没办法，我神人下了决心，就绝不反悔！",
+        "\t[神人]往前走吧。",
+        "获得 \\i[exp]+5 ！",
+        {
+            "type": "setValue",
+            "name": "status:exp",
+            "operator": "+=",
+            "value": "5"
+        }
+    ],
     "eachArrive": [],
     "parallelDo": "",
     "events": {

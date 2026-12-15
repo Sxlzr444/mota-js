@@ -105,18 +105,20 @@ var items_296f5d02_12fd_4166_a7c1_b5e830c9ee3a =
 		"itemEffectTip": "，攻击+5"
 	},
 	"sword1": {
-		"cls": "items",
+		"cls": "equips",
 		"name": "铁剑",
-		"text": "一把很普通的铁剑",
+		"text": "一把很普通的铁剑\n(\\i[atk]+8)",
 		"equip": {
 			"type": 0,
-			"animate": "sword",
 			"value": {
-				"atk": 10
-			}
+				"atk": 8
+			},
+			"percentage": {}
 		},
-		"itemEffect": "core.status.hero.atk += 10",
-		"itemEffectTip": "，攻击+10"
+		"itemEffect": null,
+		"itemEffectTip": null,
+		"useItemEvent": null,
+		"canUseItemEffect": "true"
 	},
 	"sword2": {
 		"cls": "items",
@@ -175,17 +177,18 @@ var items_296f5d02_12fd_4166_a7c1_b5e830c9ee3a =
 		"itemEffectTip": "，攻击+100"
 	},
 	"shield0": {
-		"cls": "items",
+		"cls": "equips",
 		"name": "破旧的盾",
 		"text": "一个很破旧的铁盾",
 		"equip": {
 			"type": 1,
 			"value": {
-				"def": 5
-			}
+				"def": 6
+			},
+			"percentage": {}
 		},
-		"itemEffect": "core.status.hero.def += 5",
-		"itemEffectTip": "，防御+5"
+		"itemEffect": "core.status.hero.def += 6",
+		"itemEffectTip": "，防御+6"
 	},
 	"shield1": {
 		"cls": "items",
@@ -577,18 +580,33 @@ var items_296f5d02_12fd_4166_a7c1_b5e830c9ee3a =
 		]
 	},
 	"futsuuShoe": {
-		"cls": "constants",
+		"cls": "equips",
 		"name": "普通鞋",
 		"canUseItemEffect": "true",
-		"text": "普通的一双鞋，让你不至于赤脚走路。\n（\\i[def]+5）",
-		"itemEffectTip": "，防御力+5"
+		"text": "普通的一双鞋，让你不至于赤脚走路。\n（\\i[def]+4）",
+		"itemEffectTip": null,
+		"equip": {
+			"type": 2,
+			"value": {
+				"def": 4
+			},
+			"percentage": {}
+		}
 	},
 	"goodShoe": {
-		"cls": "items",
+		"cls": "equips",
 		"name": "优质鞋",
 		"canUseItemEffect": "true",
-		"text": "质量上乘的鞋子，结实耐用，适合长途旅行。\n（\\i[def]+10，\\i[mdef]+10）",
-		"itemEffectTip": "，防御+10，护盾+10"
+		"text": "质量上乘的鞋子，结实耐用，适合长途旅行。\n（\\i[def]+8，\\i[mdef]+10）",
+		"itemEffectTip": null,
+		"equip": {
+			"type": 2,
+			"value": {
+				"mdef": 10,
+				"def": 8
+			},
+			"percentage": {}
+		}
 	},
 	"teddyBear": {
 		"cls": "items",

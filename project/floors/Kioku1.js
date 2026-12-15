@@ -114,7 +114,8 @@ main.floors.Kioku1=
         },
         {
             "type": "autoSave"
-        }
+        },
+        "\t[神人]（先去市集买一双能穿的鞋子吧）"
     ],
     "eachArrive": [],
     "parallelDo": "",

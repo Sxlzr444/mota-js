@@ -39,6 +39,7 @@ main.floors.Dormitory=
                     },
                     {
                         "text": "市集",
+                        "condition": "flag:firstDaySlept",
                         "action": [
                             {
                                 "type": "changeFloor",
@@ -100,6 +101,7 @@ main.floors.Dormitory=
             {
                 "type": "waitAsync"
             },
+            "（夜里）",
             "\t[神人]娘，你说这世上怎么这么多妖魔鬼怪？\n奸商卖我劣质鞋，让我足裂。郡守强行摊派，当差的也跟着吃拿卡要。",
             "\t[神人]还有，之前那妖言惑众的算命先生！\n娘，你临走前说，以后要听陆师父的话。我听了。可师父……",
             {

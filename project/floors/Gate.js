@@ -69,7 +69,7 @@ main.floors.Gate=
         },
         "\t[神人]（…打不过！）",
         "\t[城门守卫,yellowKnight]你说什么？",
-        "\t[神人]…没什么。小人本是本城人氏，住在城西行会。\n该交多少税，小人一文不敢少。",
+        "\t[神人]…没什么。小人本是本城人氏，住在城西武馆。\n该交多少税，小人一文不敢少。",
         "\t[城门守卫,yellowKnight]瞧你这身打扮，也不像什么富商大贾。通行税十五文！",
         "\t[神人]（幸亏先前从那奸商两名护卫身上搜得几枚铜板，不然连这城门也进不去）",
         "\t[神人]二位军爷，十五文，一文不敢差。",
@@ -95,13 +95,13 @@ main.floors.Gate=
             "name": "flag:shiromori",
             "value": "1"
         },
+        "获得 \\i[exp]+20 ！",
         {
             "type": "setValue",
             "name": "status:exp",
             "operator": "+=",
             "value": "20"
         },
-        "获得 \\i[exp]+20 ！",
         {
             "type": "openShop",
             "id": "antiDemonRecords",

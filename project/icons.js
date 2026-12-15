@@ -110,7 +110,8 @@ var icons_4665ee12_3a1f_44a4_bea3_0fccba634dc1 =
 		"moneyShop": 10,
 		"princess": 11,
 		"greenMan": 12,
-		"blueTrader": 13
+		"blueTrader": 13,
+		"LueiShaovu": 14
 	},
 	"npc48": {
 		"npc0": 0,
@@ -200,7 +201,9 @@ var icons_4665ee12_3a1f_44a4_bea3_0fccba634dc1 =
 		"purpleBowman": 65,
 		"bleedSlime": 73,
 		"mirrorVat": 74,
-		"glueMon": 75
+		"glueMon": 75,
+		"monoHomo": 76,
+		"glueMonAkbar": 77
 	},
 	"enemy48": {
 		"angel": 0,

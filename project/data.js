@@ -22,7 +22,14 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 			"Kioku1",
 			"MH1",
 			"MH2",
-			"MH3"
+			"MH3",
+			"MH4",
+			"MH5",
+			"MH6",
+			"MH7",
+			"MH8",
+			"MH9",
+			"WuguanField"
 		],
 		"floorPartitions": [],
 		"images": [
@@ -129,7 +136,8 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 		],
 		"equipName": [
 			"武器",
-			"盾牌"
+			"盾牌",
+			"鞋子"
 		],
 		"startBgm": null,
 		"styles": {
@@ -204,7 +212,9 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 				"itemDetail": true
 			},
 			"followers": [],
-			"steps": 0
+			"steps": 0,
+			"strength": 0,
+			"strengthFactor": 100
 		},
 		"startCanvas": [
 			{
@@ -617,7 +627,7 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 										"action": [
 											{
 												"type": "if",
-												"condition": "(flag:hasBloodRange!==1)",
+												"condition": "(flag:hasBloodRange<3)",
 												"true": [
 													"\t[血怒（效果预览）]{{血怒说明}}",
 													{
@@ -661,6 +671,70 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 												"false": [
 													"\t[血怒]{{血怒说明}}"
 												]
+											}
+										]
+									},
+									{
+										"text": "坚韧",
+										"need": "flag:hasBloodRange",
+										"action": [
+											{
+												"type": "if",
+												"condition": "(flag:strengthValue<=3)",
+												"true": [
+													"\t[坚韧（1/3）]提高5%的韧性。",
+													{
+														"type": "choices",
+														"text": "\t[坚韧]是否加点",
+														"choices": [
+															{
+																"text": "是",
+																"need": "status:exp>=15",
+																"action": [
+																	{
+																		"type": "setValue",
+																		"name": "status:exp",
+																		"operator": "-=",
+																		"value": "15"
+																	},
+																	{
+																		"type": "setValue",
+																		"name": "status:strength",
+																		"operator": "+=",
+																		"value": "5"
+																	},
+																	{
+																		"type": "setValue",
+																		"name": "flag:strengthValue",
+																		"operator": "+=",
+																		"value": "1"
+																	}
+																]
+															},
+															{
+																"text": "否",
+																"action": [
+																	{
+																		"type": "continue",
+																		"n": 1
+																	}
+																]
+															}
+														]
+													}
+												],
+												"false": [
+													"\t[坚韧（3/3）]提高5%的韧性。"
+												]
+											}
+										]
+									},
+									{
+										"text": "返回",
+										"action": [
+											{
+												"type": "continue",
+												"n": 1
 											}
 										]
 									}
@@ -772,7 +846,7 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 		"bloodRageParams": {
 			"perAttackRaise": 33,
 			"bleedTurns": 10,
-			"bleedPerTurn": 10,
+			"bleedPerTurn": 5,
 			"cooldown": 30
 		}
 	},
@@ -783,6 +857,7 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 			"enableMana",
 			"enableAtk",
 			"enableDef",
+			"enableStrength",
 			"enableMDef",
 			"enableMoney",
 			"enableExp",
