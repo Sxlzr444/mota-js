@@ -1476,10 +1476,19 @@ var functions_d6ad677b_427a_4623_b50f_a445a3b0ef8a =
 				case 80: // P：游戏主页
 					core.actions._clickGameInfo_openComments();
 					break;
-				case 49: // 快捷键1: 破
-					if (core.hasItem('pickaxe')) {
+				case 49:
+					suspended_keyboard_1_for_pickaxe:{
+						break suspended_keyboard_1_for_pickaxe;
+						// 快捷键1: 破
+						if (core.hasItem('pickaxe')) {
+							core.status.route.push("key:49"); // 将按键记在录像中
+							core.useItem('pickaxe', true); // 第二个参数true代表该次使用道具是被按键触发的，使用过程不计入录像
+						}
+					}
+					// 快捷键1: 血怒技能
+					if (core.hasItem("bloodRage")) {
 						core.status.route.push("key:49"); // 将按键记在录像中
-						core.useItem('pickaxe', true); // 第二个参数true代表该次使用道具是被按键触发的，使用过程不计入录像
+						core.useItem("bloodRage", true); // 第二个参数true代表该次使用道具是被按键触发的，使用过程不计入录像
 					}
 					break;
 				case 50: // 快捷键2: 炸

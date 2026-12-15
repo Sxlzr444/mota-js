@@ -23,7 +23,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
         const TEXT_KEYWORDS = {
             "血怒说明": function () {
                 let params = core.values.bloodRageParams;
-                return "仅在玩家没有流血效果时可以使用，\n"
+                return "（快捷键：1）仅在玩家没有流血效果时可以使用，\n"
                     + "对玩家造成流血效果，持续" + params.bleedTurns + "回合，每回合受到" + params.bleedPerTurn + "点伤害；\n"
                     + "玩家结束流血状态前，造成的所有伤害提高" + params.perAttackRaise + "%。\n"
                     + "冷却时间：" + params.cooldown + "回合。";
