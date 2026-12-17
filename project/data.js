@@ -675,40 +675,53 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 										]
 									},
 									{
-										"text": "坚韧",
+										"text": "坚韧（${flag:strengthValue}/${core.values.strengthParams.maxTimes}）",
 										"need": "flag:hasBloodRange",
 										"action": [
 											{
 												"type": "if",
-												"condition": "(flag:strengthValue<=3)",
+												"condition": "(flag:strengthValue>=core.values.strengthParams.maxTimes)",
 												"true": [
-													"\t[坚韧（1/3）]提高5%的韧性。",
+													"\t[坚韧（${flag:strengthValue}/${core.values.strengthParams.maxTimes}）]{{坚韧说明}}"
+												],
+												"false": [
+													{
+														"type": "if",
+														"condition": "(flag:strengthValue<=0)",
+														"true": [
+															"\t[坚韧（预览）]{{坚韧说明}}"
+														],
+														"false": [
+															"\t[坚韧（${flag:strengthValue}/${core.values.strengthParams.maxTimes}）]{{坚韧说明}}"
+														]
+													},
 													{
 														"type": "choices",
 														"text": "\t[坚韧]是否加点",
 														"choices": [
 															{
 																"text": "是",
-																"need": "status:exp>=15",
+																"need": "status:exp>=core.values.strengthParams.costExp",
 																"action": [
 																	{
 																		"type": "setValue",
 																		"name": "status:exp",
 																		"operator": "-=",
-																		"value": "15"
+																		"value": "core.values.strengthParams.costExp"
 																	},
 																	{
 																		"type": "setValue",
 																		"name": "status:strength",
 																		"operator": "+=",
-																		"value": "5"
+																		"value": "core.values.strengthParams.perPoint"
 																	},
 																	{
 																		"type": "setValue",
 																		"name": "flag:strengthValue",
 																		"operator": "+=",
 																		"value": "1"
-																	}
+																	},
+																	"\t[坚韧]加点成功！\n已加点${flag:strengthValue}/${core.values.strengthParams.maxTimes}次，韧性+${core.values.strengthParams.perPoint}。"
 																]
 															},
 															{
@@ -722,9 +735,6 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 															}
 														]
 													}
-												],
-												"false": [
-													"\t[坚韧（3/3）]提高5%的韧性。"
 												]
 											}
 										]
@@ -755,7 +765,7 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 										"text": "送信",
 										"icon": "letter",
 										"action": [
-											"我堂堂神人，还得做送信跑腿的活！\n不说了，赶快将信送到，然后回武馆报道吧。"
+											"{{送信文本}}"
 										]
 									},
 									{
@@ -848,6 +858,11 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 			"bleedTurns": 10,
 			"bleedPerTurn": 5,
 			"cooldown": 30
+		},
+		"strengthParams": {
+			"maxTimes": 3,
+			"perPoint": 5,
+			"costExp": 15
 		}
 	},
 	"flags": {

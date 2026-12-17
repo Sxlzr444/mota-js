@@ -279,6 +279,12 @@ main.floors.WestCity=
                                         11
                                     ]
                                 ]
+                            },
+                            {
+                                "type": "setValue",
+                                "name": "flag:sendLetter",
+                                "operator": "+=",
+                                "value": "1"
                             }
                         ]
                     }

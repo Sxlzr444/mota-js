@@ -321,7 +321,7 @@ main.floors.WuguanField=
             "noSkip": true
         },
         "\t[神人]\\c[30]\\d\\e\r[#ff1a1a]都是妖派！",
-        "\t[神人]\\c[26]\\d\\e\r[#ff1a1a]神人发誓——定将斩尽这世上一切妖魔！",
+        "\t[神人]\\c[26]\\d\\e\r[#ff1a1a]神人勇敢正义，斩尽世间妖魔！",
         {
             "type": "animate",
             "name": "sword",
@@ -508,6 +508,25 @@ main.floors.WuguanField=
         {
             "type": "comment",
             "text": "【收尾】剧情结束，撤掉猩红蒙版，避免残留在本层和后续楼层。\n注意 setCurtain 没加 keep，所以不会写 __color__ 标记，换层时不会被自动重刷。"
+        },
+        {
+            "type": "setCurtain",
+            "color": [
+                0,
+                0,
+                0,
+                1
+            ],
+            "time": 1000,
+            "keep": true
+        },
+        {
+            "type": "autoText",
+            "text": "\t[小妖精,fairy]第一章   \n神人出世\n完",
+            "time": 8260
+        },
+        {
+            "type": "restart"
         }
     ],
     "eachArrive": [],

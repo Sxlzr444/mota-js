@@ -28,6 +28,27 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
                     + "玩家结束流血状态前，造成的所有伤害提高" + params.perAttackRaise + "%。\n"
                     + "冷却时间：" + params.cooldown + "回合。";
             },
+			"坚韧说明": function () {
+				/** 加点参数表：最大次数、每次增加的韧性、每次消耗的经验 */
+				let params = core.values.strengthParams;
+				/** 已加点次数；老存档没有该 flag 时按 0 处理 */
+				let times = Math.max(0, Number(core.getFlag("strengthValue", 0)) || 0);
+				/** 通过坚韧累计获得的韧性点数 */
+				let gained = times * params.perPoint;
+				/** 减伤公式：减伤比例 r = str / (str + factor)，factor 可在「全塔属性-firstData-hero-strengthFactor」中调整 */
+				let factor = +core.firstData.hero.strengthFactor > 0 ? +core.firstData.hero.strengthFactor : 100;
+				let text = "每次加点提高" + params.perPoint + "点韧性，每点消耗" + params.costExp + "点经验。\n"
+					+ "韧性按「韧性÷（韧性+" + factor + "）」的比例削减受到的伤害。\n";
+				if (times <= 0) {
+					text += "尚未加点：当前没有通过坚韧获得任何韧性（0点）。";
+					return text;
+				}
+				text += "当前已通过坚韧获得" + gained + "点韧性";
+				if (times >= params.maxTimes) {
+					return text + "，已加点至上限。";
+				}
+				return text + "（下一次加点后：+" + params.perPoint + "点，共" + (gained + params.perPoint) + "点）。";
+			},
 			"报劣质鞋之仇": function () {
 				/** 将flag转换为数字 */
 				let process = Number(core.getFlag("shoeSeller", 1));
@@ -49,6 +70,19 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				// 控制码必须写成 \\ 转义：\d 切换加粗，\r[red] 变色
 				return "那妖派鞋贩子，乘人之危，竟敢强买强卖劣质鞋，导致我足裂！\n"
 					+ "\\d\\r[red]既使我足裂，宁教他头全？\\r\\d\n"
+					+ dynamicText;
+			},
+			"送信文本": function () {
+				/** 将flag转换为数字 */
+				let process = Number(core.getFlag("sendLetter", 1));
+				let dynamicText = "[错误：报劣质鞋之仇的剧情进度获取异常]";
+				check: {
+					if (process) {
+						dynamicText = "但我光顾着纠缠妖派奸商、足裂买鞋，竟忘了送信的正事。身上钱花的差不多了，没钱交妖派郡守的出城税，只好钻井盖出城。\n";
+						break check;
+					}
+				}
+				return "我堂堂神人，还得做送信跑腿的活！\n不说了，我得赶快将信送到，然后回武馆报道。\n"
 					+ dynamicText;
 			},
         };

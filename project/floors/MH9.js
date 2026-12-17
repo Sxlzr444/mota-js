@@ -39,7 +39,29 @@ main.floors.MH9=
                 "left:3"
             ]
         },
-        "\t[神人]前头有井口？\n不管了，我先上去看看。"
+        "\t[神人]前头有井口？\n不管了，我先上去看看。",
+        {
+            "type": "choices",
+            "multiChoices": true,
+            "text": "\t[作者]第一章到此结束，可选择“提交成绩”或“继续游戏”。\n（当前仅做完第一区，后面有一段剧情，但无其他魔塔战斗或计分榜单）",
+            "choices": [
+                {
+                    "text": "提交成绩",
+                    "action": [
+                        {
+                            "type": "win",
+                            "reason": "第一章 神人出世",
+                            "noexit": 1
+                        }
+                    ]
+                },
+                {
+                    "text": "继续游戏",
+                    "inline": true,
+                    "action": []
+                }
+            ]
+        }
     ],
     "eachArrive": [],
     "parallelDo": "",
