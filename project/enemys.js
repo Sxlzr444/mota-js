@@ -12,7 +12,7 @@ var enemys_fcae963b_31c9_42b4_b48c_bb48d09f3f80 =
 	"skeletonCaptain": {"name":"骷髅队长","hp":0,"atk":0,"def":0,"money":0,"exp":0,"point":0,"special":0},
 	"zombie": {"name":"兽人","hp":11,"atk":2,"def":1,"money":0,"exp":0,"point":0,"special":[12]},
 	"zombieKnight": {"name":"兽人武士","hp":1200,"atk":150,"def":50,"money":33,"exp":0,"point":0,"special":[5001,5003],"value":200},
-	"rock": {"name":"石怪","hp":18,"atk":60,"def":30,"money":3,"exp":0,"point":0,"special":[3]},
+	"rock": {"name":"石怪","hp":18,"atk":60,"def":30,"money":0,"exp":0,"point":0,"special":[3]},
 	"bluePriest": {"name":"游荡者","hp":100,"atk":30,"def":25,"money":0,"exp":0,"point":1,"special":[2]},
 	"redPriest": {"name":"高级法师","hp":0,"atk":0,"def":0,"money":0,"exp":0,"point":0,"special":0},
 	"brownWizard": {"name":"初级巫师","hp":100,"atk":120,"def":0,"money":16,"exp":0,"point":0,"special":15,"value":100,"range":2},
