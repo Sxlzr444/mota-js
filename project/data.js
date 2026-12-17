@@ -575,6 +575,11 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 			},
 			{
 				"type": "setValue",
+				"name": "flag:sendLetter",
+				"value": "0"
+			},
+			{
+				"type": "setValue",
 				"name": "flag:hasBloodRange",
 				"value": "0"
 			},
@@ -759,7 +764,7 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 						"action": [
 							{
 								"type": "choices",
-								"text": "\t[灭妖日志,book]记录神人与妖派战斗的壮举\n（选择章节查看）",
+								"text": "\t[灭妖日志,book]记录神人斩妖除魔的壮举\n（选择章节查看）",
 								"choices": [
 									{
 										"text": "送信",
@@ -783,7 +788,7 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 										"need": "flag:shiromori",
 										"condition": "flag:shiromori",
 										"action": [
-											"妖派雷郡守，钻钱眼里了！上任未久，便巧立名目敛财。\n修个破井盖，能收这么多税？\n差役也跟着狐假虎威，吃拿卡要，都是一群强盗！\n人在屋檐下，我神人暂且交了十五文\"通行税\"，还自称了一声\"小人\"。\n这声\"小人\"，我迟早要他还回来！"
+											"妖派雷郡守，钻钱眼里了！上任未久，便巧立这许多名目敛财。\n修个破井盖，能收这么多税？\n手底下那群差役也跟着狐假虎威，吃拿卡要。\n人在屋檐下，我神人暂且交了十五文\"通行税\"，还自称了一声\"小人\"。\n——这声\"小人\"，我迟早要向他讨回来！"
 										]
 									}
 								]

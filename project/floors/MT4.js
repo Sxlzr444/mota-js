@@ -91,5 +91,9 @@ main.floors.MT4=
     "downFloor": [
         12,
         8
+    ],
+    "flyPoint": [
+        12,
+        8
     ]
 }

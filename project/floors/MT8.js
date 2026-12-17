@@ -79,5 +79,9 @@ main.floors.MT8=
     "downFloor": [
         0,
         11
+    ],
+    "flyPoint": [
+        0,
+        11
     ]
 }

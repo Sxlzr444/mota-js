@@ -107,5 +107,9 @@ main.floors.MT2=
     "downFloor": [
         12,
         2
+    ],
+    "flyPoint": [
+        12,
+        2
     ]
 }

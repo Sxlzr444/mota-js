@@ -96,5 +96,9 @@ main.floors.MT7=
     "downFloor": [
         6,
         12
+    ],
+    "flyPoint": [
+        6,
+        12
     ]
 }

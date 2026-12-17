@@ -284,5 +284,9 @@ main.floors.MT5=
     "downFloor": [
         6,
         0
+    ],
+    "flyPoint": [
+        6,
+        0
     ]
 }

@@ -180,5 +180,9 @@ main.floors.MT10=
     "upFloor": [
         8,
         0
+    ],
+    "flyPoint": [
+        0,
+        6
     ]
 }

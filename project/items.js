@@ -91,27 +91,29 @@ var items_296f5d02_12fd_4166_a7c1_b5e830c9ee3a =
 		"canUseItemEffect": "true"
 	},
 	"sword0": {
-		"cls": "items",
+		"cls": "equips",
 		"name": "破旧的剑",
-		"text": "一把已经生锈的剑",
+		"text": "一把已经生锈的剑（Q键装备）",
 		"equip": {
 			"type": 0,
 			"animate": "sword",
 			"value": {
-				"atk": 0
-			}
+				"atk": 5
+			},
+			"percentage": {}
 		},
 		"itemEffect": "core.status.hero.atk += 5",
-		"itemEffectTip": "，攻击+5"
+		"itemEffectTip": "，攻击+5",
+		"canUseItemEffect": true
 	},
 	"sword1": {
 		"cls": "equips",
 		"name": "铁剑",
-		"text": "一把很普通的铁剑\n(\\i[atk]+8)",
+		"text": "一把很普通的铁剑（Q键装备）",
 		"equip": {
 			"type": 0,
 			"value": {
-				"atk": 8
+				"atk": 13
 			},
 			"percentage": {}
 		},
@@ -179,29 +181,31 @@ var items_296f5d02_12fd_4166_a7c1_b5e830c9ee3a =
 	"shield0": {
 		"cls": "equips",
 		"name": "破旧的盾",
-		"text": "一个很破旧的铁盾",
+		"text": "一个很破旧的铁盾（Q键装备）",
 		"equip": {
 			"type": 1,
 			"value": {
-				"def": 6
+				"def": 5
 			},
 			"percentage": {}
 		},
-		"itemEffect": "core.status.hero.def += 6",
-		"itemEffectTip": "，防御+6"
+		"itemEffect": "core.status.hero.def += 5",
+		"itemEffectTip": "，防御+5",
+		"canUseItemEffect": "true"
 	},
 	"shield1": {
-		"cls": "items",
+		"cls": "equips",
 		"name": "铁盾",
-		"text": "一个很普通的铁盾",
+		"text": "一个很普通的铁盾（Q键装备）",
 		"equip": {
 			"type": 1,
 			"value": {
-				"def": 10
+				"def": 11
 			}
 		},
-		"itemEffect": "core.status.hero.def += 10",
-		"itemEffectTip": "，防御+10"
+		"itemEffect": "core.status.hero.def += 11",
+		"itemEffectTip": "，防御+11",
+		"canUseItemEffect": "true"
 	},
 	"shield2": {
 		"cls": "items",

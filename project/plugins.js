@@ -74,15 +74,15 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			},
 			"送信文本": function () {
 				/** 将flag转换为数字 */
-				let process = Number(core.getFlag("sendLetter", 1));
-				let dynamicText = "[错误：报劣质鞋之仇的剧情进度获取异常]";
+				let process = Number(core.getFlag("sendLetter"));
+				let dynamicText = "";
 				check: {
 					if (process) {
 						dynamicText = "但我光顾着纠缠妖派奸商、足裂买鞋，竟忘了送信的正事。身上钱花的差不多了，没钱交妖派郡守的出城税，只好钻井盖出城。\n";
 						break check;
 					}
 				}
-				return "我堂堂神人，还得做送信跑腿的活！\n不说了，我得赶快将信送到，然后回武馆报道。\n"
+				return "我堂堂神人，还得做送信跑腿的活！\n不说了，我得赶快将信送到，然后回武馆报到。\n"
 					+ dynamicText;
 			},
         };
