@@ -418,14 +418,18 @@ main.floors.WuguanField=
             "type": "waitAsync"
         },
         "\t[陆真义,wizard]妖孽受死！",
-        "\t[傅教守,man]天圆地方，律令九章。吾今封印，万妖…",
         {
             "type": "animate",
             "name": "yongchang",
             "loc": [
                 7,
                 8
-            ]
+            ],
+            "async": true
+        },
+        "\t[傅教守,man]天圆地方，律令九章。吾今封印，万妖…",
+        {
+            "type": "waitAsync"
         },
         {
             "type": "jumpHero",
@@ -521,11 +525,7 @@ main.floors.WuguanField=
             "time": 1000,
             "keep": true
         },
-        {
-            "type": "autoText",
-            "text": "\t[小妖精,fairy]第一章   \n神人出世\n完",
-            "time": 8260
-        },
+        "\t[作者,fairy]第一章   \n神人出世\n完",
         {
             "type": "restart"
         }

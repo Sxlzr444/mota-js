@@ -187,7 +187,8 @@ function main() {
             btn5: 31,
             btn6: 32,
             btn7: 33,
-            btn8: 34
+            btn8: 34,
+            strength: 35,
         },
         floor: document.getElementById('floor'),
         name: document.getElementById('name'),

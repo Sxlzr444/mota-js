@@ -20,6 +20,18 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
          * 关键字表：值可以是字符串，也可以是返回字符串的函数。
          * 写成函数时每次取用都会重新求值，可跟随 core.values / 存档状态变化。
          */
+        /**
+         * 加点界面的状态配色：可加点 / 已投入 / 不可用 / 次要说明 / 未投入进度格
+         * 只用于「灭妖心得」里的选项文本（内联 \r[颜色] 控制码）
+         */
+        const ADD_POINT_COLORS = {
+            "available": "#FFD700",
+            "learned": "#90EE90",
+            "unavailable": "#999999",
+            "hint": "#BBBBBB",
+            "pipEmpty": "#999999"
+        };
+
         const TEXT_KEYWORDS = {
             "血怒说明": function () {
                 let params = core.values.bloodRageParams;
@@ -49,40 +61,95 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				}
 				return text + "（下一次加点后：+" + params.perPoint + "点，共" + (gained + params.perPoint) + "点）。";
 			},
+			/**
+			 * 「灭妖心得」里血怒这一行的整行标签（含颜色），随存档状态与当前经验变化。
+			 * 三种状态：已习得 / 可加点 / 经验不足。
+			 */
+			"血怒标签": function () {
+				/** 加点参数：单次消耗的经验 */
+				let params = core.values.bloodRageParams;
+				/** 是否已经习得血怒（flag 存的是数字，老存档没有时按 0 处理） */
+				let learned = Number(core.getFlag("hasBloodRange", 0)) >= 1;
+				if (learned) {
+					return `\\r[${ADD_POINT_COLORS.learned}]血怒　已习得\\r`;
+				}
+				/** 当前可用经验 */
+				let exp = Number(core.status.hero.exp) || 0;
+				if (exp >= params.costExp) {
+					return `血怒　\\r[${ADD_POINT_COLORS.available}]可加点\\r　\\c[13]\\r[${ADD_POINT_COLORS.hint}]消耗${params.costExp}经验\\r\\c`;
+				}
+				return `\\r[${ADD_POINT_COLORS.unavailable}]血怒　经验不足\\r　\\c[13]\\r[${ADD_POINT_COLORS.unavailable}]需${params.costExp}经验\\r\\c`;
+			},
+			/**
+			 * 「灭妖心得」里坚韧这一行的整行标签（含颜色），随加点次数与当前经验变化。
+			 * 进度格 ◆=已投入、◇=未投入；状态：未解锁 / 已满 / 可加点 / 经验不足。
+			 */
+			"坚韧标签": function () {
+				/** 加点参数：最大次数、每次增加的韧性、每次消耗的经验 */
+				let params = core.values.strengthParams;
+				/** 已加点次数；老存档没有该 flag 时按 0 处理，并夹在 0～maxTimes 之间 */
+				let times = Math.max(0, Math.min(params.maxTimes, Number(core.getFlag("strengthValue", 0)) || 0));
+				/** 坚韧的前置：需先习得血怒 */
+				let unlocked = Number(core.getFlag("hasBloodRange", 0)) >= 1;
+				if (!unlocked) {
+					// 未解锁时不写任何内联颜色，交给选项自身的 need 判定统一置灰
+					return "坚韧　未解锁 · 需先习得血怒";
+				}
+				/** 进度格：已投入的用实心格，未投入的用空心格 */
+				let pips = "";
+				for (let i = 0; i < params.maxTimes; i++) {
+					pips += i < times
+						? `\\r[${ADD_POINT_COLORS.learned}]◆\\r`
+						: `\\r[${ADD_POINT_COLORS.pipEmpty}]◇\\r`;
+				}
+				if (times >= params.maxTimes) {
+					return `\\r[${ADD_POINT_COLORS.learned}]坚韧\\r　${pips}　\\c[13]\\r[${ADD_POINT_COLORS.learned}]已满\\r\\c`;
+				}
+				/** 当前可用经验 */
+				let exp = Number(core.status.hero.exp) || 0;
+				if (exp >= params.costExp) {
+					return `坚韧　${pips}　\\r[${ADD_POINT_COLORS.available}]可加点\\r　\\c[13]\\r[${ADD_POINT_COLORS.hint}]消耗${params.costExp}经验\\r\\c`;
+				}
+				return `\\r[${ADD_POINT_COLORS.unavailable}]坚韧\\r　${pips}　\\c[13]\\r[${ADD_POINT_COLORS.unavailable}]经验不足 · 需${params.costExp}经验\\r\\c`;
+			},
 			"报劣质鞋之仇": function () {
 				/** 将flag转换为数字 */
 				let process = Number(core.getFlag("shoeSeller", 1));
 				let dynamicText = "[错误：报劣质鞋之仇的剧情进度获取异常]";
 				check: {
 					if (process <= 1) {
-						dynamicText = "可足裂流血不止，必须先想办法缓解脚伤。\n";
+						dynamicText = "\n可足裂流血不止，必须先想办法缓解脚伤。";
 						break check;
 					}
 					if (process === 2) {
-						dynamicText = "本人的足已经痊愈，是时候找那鞋贩子报仇了！\n";
+						dynamicText = "\n本人的足已经痊愈，是时候找那鞋贩子报仇了！";
 						break check;
 					}
 					if (process >= 3) {
-						dynamicText = "本人的足已经痊愈，但让那鞋贩子跑了！\n总有一天我要找到他。\n"
+						dynamicText = "\n本人的足已经痊愈，但让那鞋贩子跑了！\n总有一天我要找到他。"
 						break check;
 					}
 				}
 				// 控制码必须写成 \\ 转义：\d 切换加粗，\r[red] 变色
 				return "那妖派鞋贩子，乘人之危，竟敢强买强卖劣质鞋，导致我足裂！\n"
-					+ "\\d\\r[red]既使我足裂，宁教他头全？\\r\\d\n"
+					+ "\\d\\r[red]既使我足裂，宁教他头全？\\r\\d"
 					+ dynamicText;
 			},
 			"送信文本": function () {
 				/** 将flag转换为数字 */
-				let process = Number(core.getFlag("sendLetter"));
-				let dynamicText = "";
+				let process = Number(core.getFlag("sendLetter"), 0);
+				let dynamicText = "[错误：送信的剧情进度获取异常]";
 				check: {
-					if (process) {
-						dynamicText = "但我光顾着纠缠妖派奸商、足裂买鞋，竟忘了送信的正事。身上钱花的差不多了，没钱交妖派郡守的出城税，只好钻井盖出城。\n";
+					if (process < 1) {
+						dynamicText = "\n不说了，我得赶快将信送到，然后回武馆报到。";
+						break check;
+					}
+					if (process === 1) {
+						dynamicText = "\n但我光顾着纠缠妖派奸商、足裂买鞋，竟忘了送信的正事。身上钱花的差不多了，没钱交妖派郡守的出城税，只好钻井盖出城。";
 						break check;
 					}
 				}
-				return "我堂堂神人，还得做送信跑腿的活！\n不说了，我得赶快将信送到，然后回武馆报到。\n"
+				return "我堂堂神人，还得做送信跑腿的活！"
 					+ dynamicText;
 			},
         };

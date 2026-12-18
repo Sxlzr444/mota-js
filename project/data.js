@@ -65,7 +65,8 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 		"animates": [
 			"hand",
 			"sword",
-			"zone"
+			"zone",
+			"yongchang"
 		],
 		"bgms": [
 			"bgm.mp3"
@@ -625,14 +626,15 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 							},
 							{
 								"type": "choices",
-								"text": "\t[灭妖心得,scroll]神人灭妖的心得体会\n（点击进行加点）",
+								"text": "\t[灭妖心得,scroll]神人灭妖的心得体会\n可用经验：\\i[exp]${core.status.hero.exp}　点击技能查看并加点",
 								"choices": [
 									{
-										"text": "血怒",
+										"text": "{{血怒标签}}",
+										"icon": "bloodRage",
 										"action": [
 											{
 												"type": "if",
-												"condition": "(flag:hasBloodRange<3)",
+												"condition": "(flag:hasBloodRange<1)",
 												"true": [
 													"\t[血怒（效果预览）]{{血怒说明}}",
 													{
@@ -640,14 +642,14 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 														"text": "\t[血怒]是否加点",
 														"choices": [
 															{
-																"text": "是",
-																"need": "status:exp>=30",
+																"text": "是（消耗${core.values.bloodRageParams.costExp}经验）",
+																"need": "status:exp>=core.values.bloodRageParams.costExp",
 																"action": [
 																	{
 																		"type": "setValue",
 																		"name": "status:exp",
 																		"operator": "-=",
-																		"value": "30"
+																		"value": "core.values.bloodRageParams.costExp"
 																	},
 																	{
 																		"type": "setValue",
@@ -680,7 +682,8 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 										]
 									},
 									{
-										"text": "坚韧（${flag:strengthValue}/${core.values.strengthParams.maxTimes}）",
+										"text": "{{坚韧标签}}",
+										"icon": "def",
 										"need": "flag:hasBloodRange",
 										"action": [
 											{
@@ -705,7 +708,7 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 														"text": "\t[坚韧]是否加点",
 														"choices": [
 															{
-																"text": "是",
+																"text": "是（消耗${core.values.strengthParams.costExp}经验）",
 																"need": "status:exp>=core.values.strengthParams.costExp",
 																"action": [
 																	{
@@ -746,6 +749,12 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 									},
 									{
 										"text": "返回",
+										"color": [
+											153,
+											153,
+											153,
+											1
+										],
 										"action": [
 											{
 												"type": "continue",
@@ -862,7 +871,8 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 			"perAttackRaise": 33,
 			"bleedTurns": 10,
 			"bleedPerTurn": 5,
-			"cooldown": 30
+			"cooldown": 30,
+			"costExp": 30
 		},
 		"strengthParams": {
 			"maxTimes": 3,
