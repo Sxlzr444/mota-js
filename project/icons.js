@@ -111,7 +111,8 @@ var icons_4665ee12_3a1f_44a4_bea3_0fccba634dc1 =
 		"princess": 11,
 		"greenMan": 12,
 		"blueTrader": 13,
-		"LueiShaovu": 14
+		"LueiShaovu": 14,
+		"holoVIPNut": 15
 	},
 	"npc48": {
 		"npc0": 0,
@@ -286,7 +287,8 @@ var icons_4665ee12_3a1f_44a4_bea3_0fccba634dc1 =
 		"futsuuShoe": 65,
 		"goodShoe": 66,
 		"teddyBear": 67,
-		"letter": 68
+		"letter": 68,
+		"bloodDrop": 69
 	},
 	"autotile": {
 		"autotile": 0,

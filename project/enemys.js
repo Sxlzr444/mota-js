@@ -13,7 +13,7 @@ var enemys_fcae963b_31c9_42b4_b48c_bb48d09f3f80 =
 	"zombie": {"name":"兽人","hp":11,"atk":2,"def":1,"money":0,"exp":0,"point":0,"special":[12]},
 	"zombieKnight": {"name":"兽人武士","hp":1200,"atk":150,"def":50,"money":33,"exp":0,"point":0,"special":[5001,5003],"value":200},
 	"rock": {"name":"石怪","hp":18,"atk":60,"def":30,"money":0,"exp":0,"point":0,"special":[3]},
-	"bluePriest": {"name":"游荡者","hp":100,"atk":30,"def":25,"money":0,"exp":0,"point":1,"special":[2]},
+	"bluePriest": {"name":"游荡者","hp":100,"atk":34,"def":25,"money":0,"exp":0,"point":1,"special":[2]},
 	"redPriest": {"name":"高级法师","hp":0,"atk":0,"def":0,"money":0,"exp":0,"point":0,"special":0},
 	"brownWizard": {"name":"初级巫师","hp":100,"atk":120,"def":0,"money":16,"exp":0,"point":0,"special":15,"value":100,"range":2},
 	"redWizard": {"name":"高级巫师","hp":500,"atk":220,"def":190,"money":160,"exp":0,"point":0,"special":[5002,11001],"value":200,"zoneSquare":true,"tax":5,"costValueForMultiStrikes":10},
@@ -32,7 +32,7 @@ var enemys_fcae963b_31c9_42b4_b48c_bb48d09f3f80 =
 	"demonPriest": {"name":"魔神法师","hp":0,"atk":0,"def":0,"money":0,"exp":0,"point":0,"special":0},
 	"goldHornSlime": {"name":"尖角怪","hp":45,"atk":40,"def":16,"money":0,"exp":0,"point":0,"special":[5006],"spireTurns":8,"description":"[作者提示]当不能防杀时，攻杀此怪物仍然会使玩家受到流血效果！"},
 	"silverSlime": {"name":"银头怪","hp":100,"atk":120,"def":0,"money":0,"exp":0,"point":0,"special":14},
-	"whiteHornSlime": {"name":"银角怪","hp":100,"atk":65,"def":15,"money":0,"exp":0,"point":0,"special":[5006],"spireTurns":8,"value":20},
+	"whiteHornSlime": {"name":"银角怪","hp":100,"atk":68,"def":15,"money":0,"exp":0,"point":0,"special":[5006],"spireTurns":8,"value":20},
 	"redSwordsman": {"name":"剑王","hp":0,"atk":0,"def":0,"money":0,"exp":0,"point":0,"special":[]},
 	"poisonZombie": {"name":"绿兽人","hp":100,"atk":120,"def":0,"money":13,"exp":0,"point":0,"special":[12]},
 	"octopus": {"name":"血影","hp":0,"atk":0,"def":0,"money":0,"exp":0,"point":0,"special":0,"bigImage":"dragon_1.png"},
@@ -68,7 +68,7 @@ var enemys_fcae963b_31c9_42b4_b48c_bb48d09f3f80 =
 	"grayPriest": {"name":"混沌法师","hp":0,"atk":0,"def":0,"money":0,"exp":0,"point":0,"special":0},
 	"greenGateKeeper": {"name":"卫兵队长","hp":0,"atk":0,"def":0,"money":0,"exp":0,"point":0,"special":0},
 	"ghostSoldier": {"name":"冥队长","hp":200,"atk":100,"def":50,"money":0,"exp":0,"point":0,"special":8},
-	"frostBat": {"name":"寒蝙蝠","hp":0,"atk":0,"def":0,"money":0,"exp":0,"point":0,"special":0},
+	"frostBat": {"name":"银镜蝠","hp":166,"atk":166,"def":15,"money":0,"exp":0,"point":0,"special":[5003,5007],"value":10},
 	"blackKing": {"name":"黑衣魔王","hp":1000,"atk":500,"def":0,"money":1000,"exp":1000,"point":0,"special":0,"notBomb":true},
 	"yellowKing": {"name":"黄衣魔王","hp":0,"atk":0,"def":0,"money":0,"exp":0,"point":0,"special":0},
 	"greenKing": {"name":"青衣武士","hp":0,"atk":0,"def":0,"money":0,"exp":0,"point":0,"special":0},
@@ -87,5 +87,5 @@ var enemys_fcae963b_31c9_42b4_b48c_bb48d09f3f80 =
 	"arrowGuard": {"name":"持弓镖人","hp":120,"atk":175,"def":0,"money":25,"exp":0,"point":0,"special":[5007],"faceIds":null,"value":60},
 	"DireGuard": {"name":"带盾镖人","hp":250,"atk":40,"def":20,"money":25,"exp":0,"point":0,"special":[5005],"faceIds":null,"value":60},
 	"monoHomo": {"name":"猴人","hp":0,"atk":0,"def":0,"money":0,"exp":0,"point":0,"special":[]},
-	"glueMonAkbar": {"name":"大型胶质怪","hp":150,"atk":65,"def":25,"money":0,"exp":0,"point":0,"special":[5005],"value":65}
+	"glueMonAkbar": {"name":"大型胶质怪","hp":210,"atk":68,"def":25,"money":0,"exp":0,"point":0,"special":[5005],"value":65}
 }

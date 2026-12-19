@@ -313,6 +313,43 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 					}
 				]
 			}
+		],
+		"机制说明": [
+			{
+				"type": "while",
+				"condition": "1",
+				"data": [
+					{
+						"type": "choices",
+						"text": "\t[机制说明,scroll]本塔机制说明，点击条目查看：",
+						"choices": [
+							{
+								"text": "流血",
+								"icon": "bloodDrop",
+								"action": [
+									"\t[流血]流血效果会在战斗中每回合对玩家造成持续伤害，直到剩余回合数归零。永久的流血效果不会自然消失。\n不同的流血效果会相互叠加，但不会互相刷新剩余回合数，即不同流血效果独立计算。\n状态栏中，生命属性的左上角显示下回合玩家受到的总流血伤害，而状态栏下方也会显示流血的剩余回合数。"
+								]
+							},
+							{
+								"text": "韧性",
+								"icon": "strength",
+								"action": [
+									"\t[韧性]提高韧性属性可以降低玩家受到的伤害，战斗中玩家受到的全部伤害会按「韧性 ÷（韧性 + 100）」的比例削减（结果向下取整）。\n当前玩家韧性值：\r[#FFD700]${core.status.hero.strength}\r，等效减伤：\r[#90EE90]${Math.round(core.status.hero.strength / (core.status.hero.strength + (core.firstData.hero.strengthFactor > 0 ? core.firstData.hero.strengthFactor : 100)) * 100)}\r%。"
+								]
+							},
+							{
+								"text": "退出说明",
+								"action": [
+									{
+										"type": "break",
+										"n": 1
+									}
+								]
+							}
+						]
+					}
+				]
+			}
 		]
 	}
 }

@@ -36,6 +36,7 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 			"bear.png",
 			"bg.jpg",
 			"dragon.png",
+			"giantNut.png",
 			"hero.png",
 			"winskin.png"
 		],
@@ -64,9 +65,11 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 		],
 		"animates": [
 			"hand",
+			"jianji",
 			"sword",
-			"zone",
-			"yongchang"
+			"thunder",
+			"yongchang",
+			"zone"
 		],
 		"bgms": [
 			"bgm.mp3"
@@ -149,16 +152,17 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 			"statusLeftBackground": "url(project/materials/ground.png) repeat",
 			"statusTopBackground": "url(project/materials/ground.png) repeat",
 			"toolsBackground": "black",
-			"borderColor": [
-				0,
-				0,
-				0,
-				1
-			],
+			"floorChangingStyle": "background-color: black; color: white",
 			"statusBarColor": [
 				255,
 				255,
 				255,
+				1
+			],
+			"borderColor": [
+				0,
+				0,
+				0,
 				1
 			],
 			"selectColor": [
@@ -167,7 +171,6 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 				0,
 				1
 			],
-			"floorChangingStyle": "background-color: black; color: white",
 			"font": "Verdana"
 		},
 		"splitImages": [
@@ -598,7 +601,13 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 				"type": "setValue",
 				"name": "item:fly",
 				"value": "1"
-			}
+			},
+			{
+				"type": "setValue",
+				"name": "item:scroll",
+				"value": "1"
+			},
+			"\t[scroll]本塔机制说明可选择物品栏中的“机制说明”查看，亦可使用【快捷键：U】查看。"
 		],
 		"shops": [
 			{

@@ -1476,6 +1476,12 @@ var functions_d6ad677b_427a_4623_b50f_a445a3b0ef8a =
 				case 80: // P：游戏主页
 					core.actions._clickGameInfo_openComments();
 					break;
+				case 85: // U：打开机制说明
+					if (core.hasItem('scroll')) {
+						core.status.route.push("key:85");
+						core.useItem('scroll', true);
+					}
+					break;
 				case 49:
 					suspended_keyboard_1_for_pickaxe:{
 						break suspended_keyboard_1_for_pickaxe;

@@ -5,8 +5,8 @@ main.floors.WuguanField=
     "name": "下水道 9 层",
     "width": 11,
     "height": 11,
-    "canFlyTo": true,
-    "canFlyFrom": true,
+    "canFlyTo": false,
+    "canFlyFrom": false,
     "canUseQuickShop": true,
     "cannotViewMap": false,
     "images": [],
@@ -525,7 +525,7 @@ main.floors.WuguanField=
             "time": 1000,
             "keep": true
         },
-        "\t[作者,fairy]第一章   \n神人出世\n完",
+        "\t[作者,holoVIPNut]第一章   \n神人出世\n完",
         {
             "type": "restart"
         }

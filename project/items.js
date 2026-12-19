@@ -566,9 +566,16 @@ var items_296f5d02_12fd_4166_a7c1_b5e830c9ee3a =
 		"text": "一瓶碘酒，可以治疗足裂。"
 	},
 	"scroll": {
-		"cls": "items",
-		"name": "新物品",
-		"canUseItemEffect": "true"
+		"cls": "constants",
+		"name": "机制说明",
+		"canUseItemEffect": "true",
+		"text": "本塔机制说明【快捷键：U】",
+		"useItemEvent": [
+			{
+				"type": "insert",
+				"name": "机制说明"
+			}
+		]
 	},
 	"bloodRage": {
 		"cls": "constants",
@@ -622,5 +629,10 @@ var items_296f5d02_12fd_4166_a7c1_b5e830c9ee3a =
 		"name": "信",
 		"canUseItemEffect": "false",
 		"text": "一封信件，主角受师父的任务，刚从寄信人手中取得，正将其送给收信人。"
+	},
+	"bloodDrop": {
+		"cls": "items",
+		"name": "新物品",
+		"canUseItemEffect": "true"
 	}
 }
