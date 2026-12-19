@@ -146,9 +146,9 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 		],
 		"startBgm": null,
 		"styles": {
-			"startBackground": "project/images/zulieTouquan.jpg",
-			"startVerticalBackground": "project/images/zulieTouquan.jpg",
-			"startLogoStyle": "color: black",
+			"startBackground": "project/images/zulieTouquan.png",
+			"startVerticalBackground": "project/images/zulieTouquan.png",
+			"startLogoStyle": "width: fit-content; max-width: 92%; color: #a09f9f; letter-spacing: 0.08em; text-indent: 0.08em; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.95), 0 0 12px rgba(255, 190, 80, 0.6);",
 			"startButtonsStyle": "background-color: #32369F; opacity: 0.85; color: #FFFFFF; border: #FFFFFF 2px solid; caret-color: #FFD700;",
 			"statusLeftBackground": "url(project/materials/ground.png) repeat",
 			"statusTopBackground": "url(project/materials/ground.png) repeat",
