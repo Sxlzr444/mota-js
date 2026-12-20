@@ -34,7 +34,11 @@ main.floors.MH7=
     },
     "beforeBattle": {},
     "afterBattle": {},
-    "afterGetItem": {},
+    "afterGetItem": {
+        "1,7": [
+            "获得装备：\\i[shield1]铁盾\n（防御+11）\n【Q键更换装备】"
+        ]
+    },
     "afterOpenDoor": {},
     "autoEvent": {},
     "cannotMove": {},

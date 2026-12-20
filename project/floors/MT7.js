@@ -34,7 +34,11 @@ main.floors.MT7=
     },
     "beforeBattle": {},
     "afterBattle": {},
-    "afterGetItem": {},
+    "afterGetItem": {
+        "3,9": [
+            "获得装备：破旧的盾\n（\\i[def]防御+5）\n【Q键更换装备】"
+        ]
+    },
     "afterOpenDoor": {},
     "autoEvent": {
         "2,4": {

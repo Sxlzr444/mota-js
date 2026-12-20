@@ -114,7 +114,11 @@ main.floors.MH5=
     },
     "beforeBattle": {},
     "afterBattle": {},
-    "afterGetItem": {},
+    "afterGetItem": {
+        "11,11": [
+            "获得装备：\\i[sword1]铁剑\n（攻击+13）\n【Q键更换装备】"
+        ]
+    },
     "afterOpenDoor": {},
     "autoEvent": {},
     "cannotMove": {},

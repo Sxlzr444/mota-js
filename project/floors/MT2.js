@@ -34,7 +34,11 @@ main.floors.MT2=
     },
     "beforeBattle": {},
     "afterBattle": {},
-    "afterGetItem": {},
+    "afterGetItem": {
+        "2,11": [
+            "获得装备：\\i[sword0]破旧的剑\n（攻击+5）\n【Q键更换装备】"
+        ]
+    },
     "afterOpenDoor": {},
     "autoEvent": {
         "2,8": {
