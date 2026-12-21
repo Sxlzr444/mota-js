@@ -326,8 +326,8 @@ main.floors.WuguanField=
             "time": 500,
             "noSkip": true
         },
-        "\t[神人]\\c[30]\\d\\e\r[#ff1a1a]都是妖派！",
-        "\t[神人]\\c[26]\\d\\e\r[#ff1a1a]神人勇敢正义，斩尽世间妖魔！",
+        "\t[神人]\\c[30]\\d\\e\\r[#ff1a1a]都是妖派！",
+        "\t[神人]\\c[26]\\d\\e\\r[#ff1a1a]神人勇敢正义，斩尽世间妖魔！",
         {
             "type": "animate",
             "name": "sword",
@@ -450,7 +450,7 @@ main.floors.WuguanField=
                 "up:0"
             ]
         },
-        "\t[神人]\\c[30]\\d\\e\r[#ff1a1a]你们才是妖！",
+        "\t[神人]\\c[30]\\d\\e\\r[#ff1a1a]你们才是妖！",
         {
             "type": "animate",
             "name": "sword",

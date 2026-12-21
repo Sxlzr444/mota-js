@@ -1445,7 +1445,7 @@ MotaActionFunctions.parse = function(obj,type) {
 MotaActionFunctions.EvalString_pre = function(EvalString){
   if (EvalString.indexOf('__door__')!==-1) throw new Error('请修改开门变量__door__，如door1，door2，door3等依次向后。请勿存在两个门使用相同的开门变量。');
   EvalString = MotaActionFunctions.replaceFromName(EvalString);
-  return EvalString.replace(/([^\\])"/g,'$1\\"').replace(/^"/g,'\\"').replace(/""/g,'"\\"');
+  return EvalString.replace(/([^\\])"/g,'$1\\"').replace(/^"/g,'\\"').replace(/""/g,'"\\"').replace(/\r/g,'\\r').replace(/\n/g,'\\n');
 }
 
 MotaActionFunctions.EvalString_Multi_pre = function(EvalString){

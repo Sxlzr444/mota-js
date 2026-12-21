@@ -838,6 +838,19 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 										"need": "false",
 										"condition": "flag:Bear_MasterKilled && !flag:isBear",
 										"action": []
+									},
+									{
+										"text": "\\r[#FF0000]妖派：陆真义\n妖派：傅教守\\r",
+										"color": [
+											255,
+											0,
+											0,
+											1
+										],
+										"condition": "flag:Bear_MasterKilled && flag:isBear",
+										"action": [
+											"可"
+										]
 									}
 								]
 							}
