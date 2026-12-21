@@ -23,6 +23,19 @@ main.floors.MH1=
             "name": "status:exp",
             "operator": "+=",
             "value": "5"
+        },
+        {
+            "type": "if",
+            "condition": "flag:isEasy",
+            "true": [
+                "简单难度额外资源：\n生命 \\i[hp]+1500",
+                {
+                    "type": "setValue",
+                    "name": "status:hp",
+                    "operator": "+=",
+                    "value": "1500"
+                }
+            ]
         }
     ],
     "eachArrive": [],

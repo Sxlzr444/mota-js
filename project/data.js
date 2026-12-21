@@ -137,6 +137,23 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 					1
 				],
 				"action": []
+			},
+			{
+				"title": "简单",
+				"name": "Easy",
+				"hard": 1,
+				"color": [
+					76,
+					175,
+					80
+				],
+				"action": [
+					{
+						"type": "setValue",
+						"name": "flag:isEasy",
+						"value": "1"
+					}
+				]
 			}
 		],
 		"equipName": [

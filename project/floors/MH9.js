@@ -49,16 +49,34 @@ main.floors.MH9=
                     "text": "提交成绩",
                     "action": [
                         {
-                            "type": "win",
-                            "reason": "第一章 神人出世",
-                            "noexit": 1
+                            "type": "if",
+                            "condition": "(!flag:isEasy)",
+                            "true": [
+                                {
+                                    "type": "win",
+                                    "reason": "第一章 神人出世（普通）",
+                                    "noexit": 1
+                                }
+                            ]
                         }
                     ]
                 },
                 {
                     "text": "继续游戏",
                     "inline": true,
-                    "action": []
+                    "action": [
+                        {
+                            "type": "if",
+                            "condition": "flag:isEasy",
+                            "true": [
+                                {
+                                    "type": "win",
+                                    "reason": "第一章 神人出世（简单）",
+                                    "noexit": 1
+                                }
+                            ]
+                        }
+                    ]
                 }
             ]
         }

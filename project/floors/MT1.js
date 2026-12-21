@@ -21,6 +21,19 @@ main.floors.MT1=
             "type": "openShop",
             "id": "antiDemonRecords",
             "open": true
+        },
+        {
+            "type": "if",
+            "condition": "flag:isEasy",
+            "true": [
+                "简单难度额外资源：\n生命 \\i[hp]+1000",
+                {
+                    "type": "setValue",
+                    "name": "status:hp",
+                    "operator": "+=",
+                    "value": "1000"
+                }
+            ]
         }
     ],
     "eachArrive": [],
