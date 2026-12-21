@@ -100,11 +100,25 @@ editor_blockly = function () {
         codeAreaHL.setValue(value);
     }
 
+    /**
+     * 规范化文本控制码前的反斜杠，避免 eval 时被当作 JS 字符串转义。
+     * 兼容两种来源：
+     *   - 图块直接生成的代码：单反斜杠（\r、\d ...）
+     *   - 表格里存的 JSON 文本：双反斜杠（\\r、\\d ...）
+     * r / f 在 JS 字符串里本身是合法转义（回车 / 换页），只补成偶数个反斜杠，
+     * 否则会被解析成真正的控制字符（例如 \r 变成 CR），导致编辑器无法保存。
+     */
+    editor_blockly.escapeControlCodes = function (code) {
+        return code.replace(/(\\+)([rficdegz])/g, function (match, slashes, letter) {
+            return (slashes.length % 2 === 0 ? slashes : slashes + '\\') + letter;
+        });
+    };
+
     editor_blockly.parse = function () {
         MotaActionFunctions.parse(
-            eval('obj=' + codeAreaHL.getValue().replace(/[<>&]/g, function (c) {
+            eval('obj=' + editor_blockly.escapeControlCodes(codeAreaHL.getValue().replace(/[<>&]/g, function (c) {
                 return { '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c];
-            }).replace(/\\(r|f|i|c|d|e|g|z)/g, '\\\\$1')),
+            }))),
             editor_blockly.isCommonEntry() ? 'common' : editor_blockly.entryType
         );
     }
@@ -200,7 +214,7 @@ editor_blockly = function () {
             return;
         }
         var code = Blockly.JavaScript.workspaceToCode(editor_blockly.workspace);
-        code = code.replace(/\\(i|c|d|e|g|z)/g, '\\\\$1');
+        code = editor_blockly.escapeControlCodes(code);
         eval('var obj=' + code);
         if (this.checkAsync(obj) && confirm("警告！存在不等待执行完毕的事件但却没有用【等待所有异步事件处理完毕】来等待" +
             "它们执行完毕，这样可能会导致录像检测系统出问题。\n你要返回修改么？")) return;
@@ -302,7 +316,7 @@ editor_blockly = function () {
                 return true;
             }
 
-            var code = "[" + Blockly.JavaScript.blockToCode(b).replace(/\\(i|c|d|e|g|z)/g, '\\\\$1') + "]";
+            var code = "[" + editor_blockly.escapeControlCodes(Blockly.JavaScript.blockToCode(b)) + "]";
             eval("var obj=" + code);
             if (obj.length == 0) return true;
             obj = obj[0];

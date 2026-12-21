@@ -828,7 +828,7 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 										]
 									},
 									{
-										"text": "\\d???\\d",
+										"text": "\\r[#FF0000]？？？\\r",
 										"color": [
 											255,
 											0,

@@ -631,7 +631,7 @@ function omitedcheckUpdateFunction(event) {
     }
   }
   try {
-    var code = Blockly.JavaScript.workspaceToCode(workspace).replace(/\\(i|c|d|e|g|z)/g, '\\\\$1');
+    var code = editor_blockly.escapeControlCodes(Blockly.JavaScript.workspaceToCode(workspace));
     editor_blockly.setValue(code);
   } catch (error) {
     editor_blockly.setValue(String(error));
