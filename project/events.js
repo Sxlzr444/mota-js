@@ -350,6 +350,13 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 					}
 				]
 			}
+		],
+		"第一章切换到第二章中间的数字操作": [
+			{
+				"type": "setValue",
+				"name": "flag:Bear_MasterKilled",
+				"value": "1"
+			}
 		]
 	}
 }

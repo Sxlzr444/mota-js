@@ -281,6 +281,11 @@ main.floors.WuguanField=
             ]
         },
         {
+            "type": "setValue",
+            "name": "flag:isBear",
+            "value": "1"
+        },
+        {
             "type": "comment",
             "text": "定格成熊：清掉 teddyBear 残影，闪红 + 强震 + 爆破音"
         },
@@ -511,10 +516,6 @@ main.floors.WuguanField=
             "type": "waitAsync"
         },
         {
-            "type": "comment",
-            "text": "【收尾】剧情结束，撤掉猩红蒙版，避免残留在本层和后续楼层。\n注意 setCurtain 没加 keep，所以不会写 __color__ 标记，换层时不会被自动重刷。"
-        },
-        {
             "type": "setCurtain",
             "color": [
                 0,
@@ -525,9 +526,14 @@ main.floors.WuguanField=
             "time": 1000,
             "keep": true
         },
+        {
+            "type": "insert",
+            "name": "第一章切换到第二章中间的数字操作"
+        },
         "\t[作者,holoVIPNut]第一章   \n神人出世\n完",
         {
-            "type": "restart"
+            "type": "setCurtain",
+            "time": 2000
         }
     ],
     "eachArrive": [],
@@ -577,7 +583,7 @@ main.floors.WuguanField=
 ],
     "fgmap": [
     [  0,40327,  0,110047,110226,  0,110227,110046,  0,40327,  0],
-    [  0,  0,  0,110055,  0,  0,  0,110054,  0,  0,110189],
+    [  0,40335,  0,110055,  0,  0,  0,110054,  0,40335,110189],
     [130102,  0,  0,  0,110186,  0,110187,  0,  0,  0,  0],
     [130110,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0],
     [  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0],
