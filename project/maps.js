@@ -253,6 +253,7 @@ var maps_90f36752_8815_4be8_b32b_d7fad1d0542e =
 	"355": {"cls":"enemys","id":"glueMonAkbar"},
 	"356": {"cls":"items","id":"bloodDrop"},
 	"357": {"cls":"npcs","id":"holoVIPNut","name":"全息小坚果"},
+	"358": {"cls":"items","id":"letterDestoryed"},
 	"10152": {"cls":"tileset","id":"X10152","canPass":true},
 	"10153": {"cls":"tileset","id":"X10153","canPass":true},
 	"10154": {"cls":"tileset","id":"X10154","canPass":true},

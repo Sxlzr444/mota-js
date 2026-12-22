@@ -6,7 +6,7 @@ main.floors.Dormitory=
     "width": 9,
     "height": 9,
     "canFlyTo": false,
-    "canFlyFrom": false,
+    "canFlyFrom": true,
     "canUseQuickShop": true,
     "cannotViewMap": false,
     "images": [],

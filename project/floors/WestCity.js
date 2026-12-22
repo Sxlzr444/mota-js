@@ -6,7 +6,7 @@ main.floors.WestCity=
     "width": 13,
     "height": 13,
     "canFlyTo": false,
-    "canFlyFrom": false,
+    "canFlyFrom": true,
     "canUseQuickShop": true,
     "cannotViewMap": false,
     "images": [],

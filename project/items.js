@@ -620,9 +620,10 @@ var items_296f5d02_12fd_4166_a7c1_b5e830c9ee3a =
 		}
 	},
 	"teddyBear": {
-		"cls": "items",
-		"name": "新物品",
-		"canUseItemEffect": "true"
+		"cls": "tools",
+		"name": "熊玩偶",
+		"canUseItemEffect": "false",
+		"text": "神人的熊玩偶，不知何时出现在行囊里。玩偶嘴角的缝线似乎显露出一丝诡异的笑容。"
 	},
 	"letter": {
 		"cls": "tools",
@@ -634,5 +635,11 @@ var items_296f5d02_12fd_4166_a7c1_b5e830c9ee3a =
 		"cls": "items",
 		"name": "新物品",
 		"canUseItemEffect": "true"
+	},
+	"letterDestoryed": {
+		"cls": "items",
+		"name": "撕碎的信",
+		"canUseItemEffect": "true",
+		"text": "一封被撕碎的信，辨认不出内容，已毫无意义。"
 	}
 }

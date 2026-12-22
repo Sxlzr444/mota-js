@@ -361,6 +361,251 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 				"type": "setValue",
 				"name": "flag:isBear",
 				"value": "0"
+			},
+			{
+				"type": "comment",
+				"text": "将神人房间里的熊玩偶移到玩家的物品栏里面"
+			},
+			{
+				"type": "setValue",
+				"name": "item:teddyBear",
+				"value": "1"
+			},
+			{
+				"type": "hide",
+				"loc": [
+					[
+						8,
+						3
+					]
+				],
+				"floorId": "Dormitory",
+				"remove": true
+			},
+			{
+				"type": "comment",
+				"text": "将物品栏中的信切换为被撕碎的信"
+			},
+			{
+				"type": "setValue",
+				"name": "item:letter",
+				"value": "0"
+			},
+			{
+				"type": "setValue",
+				"name": "item:letterDestoryed",
+				"value": "1"
+			}
+		],
+		"灭妖心得（加点）": [
+			{
+				"type": "if",
+				"condition": "(!flag:shoeSeller)",
+				"true": [
+					"现在还不能加点！",
+					{
+						"type": "continue",
+						"n": 1
+					}
+				]
+			},
+			{
+				"type": "choices",
+				"text": "\t[灭妖心得,scroll]神人灭妖的心得体会\n可用经验：\\i[exp]${core.status.hero.exp}　点击技能查看并加点",
+				"choices": [
+					{
+						"text": "{{血怒标签}}",
+						"icon": "bloodRage",
+						"action": [
+							{
+								"type": "if",
+								"condition": "(flag:hasBloodRange<1)",
+								"true": [
+									"\t[血怒（效果预览）]{{血怒说明}}",
+									{
+										"type": "choices",
+										"text": "\t[血怒]是否加点",
+										"choices": [
+											{
+												"text": "是（消耗${core.values.bloodRageParams.costExp}经验）",
+												"need": "status:exp>=core.values.bloodRageParams.costExp",
+												"action": [
+													{
+														"type": "setValue",
+														"name": "status:exp",
+														"operator": "-=",
+														"value": "core.values.bloodRageParams.costExp"
+													},
+													{
+														"type": "setValue",
+														"name": "flag:hasBloodRange",
+														"value": "1"
+													},
+													{
+														"type": "setValue",
+														"name": "item:bloodRage",
+														"value": "1"
+													}
+												]
+											},
+											{
+												"text": "否",
+												"action": [
+													{
+														"type": "continue",
+														"n": 1
+													}
+												]
+											}
+										]
+									}
+								],
+								"false": [
+									"\t[血怒]{{血怒说明}}"
+								]
+							}
+						]
+					},
+					{
+						"text": "{{坚韧标签}}",
+						"icon": "def",
+						"need": "flag:hasBloodRange",
+						"action": [
+							{
+								"type": "if",
+								"condition": "(flag:strengthValue>=core.values.strengthParams.maxTimes)",
+								"true": [
+									"\t[坚韧（${flag:strengthValue}/${core.values.strengthParams.maxTimes}）]{{坚韧说明}}"
+								],
+								"false": [
+									{
+										"type": "if",
+										"condition": "(flag:strengthValue<=0)",
+										"true": [
+											"\t[坚韧（预览）]{{坚韧说明}}"
+										],
+										"false": [
+											"\t[坚韧（${flag:strengthValue}/${core.values.strengthParams.maxTimes}）]{{坚韧说明}}"
+										]
+									},
+									{
+										"type": "choices",
+										"text": "\t[坚韧]是否加点",
+										"choices": [
+											{
+												"text": "是（消耗${core.values.strengthParams.costExp}经验）",
+												"need": "status:exp>=core.values.strengthParams.costExp",
+												"action": [
+													{
+														"type": "setValue",
+														"name": "status:exp",
+														"operator": "-=",
+														"value": "core.values.strengthParams.costExp"
+													},
+													{
+														"type": "setValue",
+														"name": "status:strength",
+														"operator": "+=",
+														"value": "core.values.strengthParams.perPoint"
+													},
+													{
+														"type": "setValue",
+														"name": "flag:strengthValue",
+														"operator": "+=",
+														"value": "1"
+													},
+													"\t[坚韧]加点成功！\n已加点${flag:strengthValue}/${core.values.strengthParams.maxTimes}次，韧性+${core.values.strengthParams.perPoint}。"
+												]
+											},
+											{
+												"text": "否",
+												"action": [
+													{
+														"type": "continue",
+														"n": 1
+													}
+												]
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"text": "返回",
+						"color": [
+							153,
+							153,
+							153,
+							1
+						],
+						"action": [
+							{
+								"type": "continue",
+								"n": 1
+							}
+						]
+					}
+				]
+			}
+		],
+		"灭妖日志（任务）": [
+			{
+				"type": "choices",
+				"text": "\t[灭妖日志,book]记录神人斩妖除魔的壮举\n（选择章节查看）",
+				"choices": [
+					{
+						"text": "送信",
+						"icon": "letter",
+						"action": [
+							"{{送信文本}}"
+						]
+					},
+					{
+						"text": "报劣质鞋之仇",
+						"icon": "charShoe",
+						"need": "flag:shoeSeller",
+						"condition": "flag:shoeSeller",
+						"action": [
+							"{{报劣质鞋之仇}}"
+						]
+					},
+					{
+						"text": "对抗强盗雷郡守",
+						"icon": "coin",
+						"need": "flag:shiromori",
+						"condition": "flag:shiromori",
+						"action": [
+							"妖派雷郡守，钻钱眼里了！上任未久，便巧立这许多名目敛财。\n修个破井盖，能收这么多税？\n手底下那群差役也跟着狐假虎威，吃拿卡要。\n人在屋檐下，我神人暂且交了十五文\"通行税\"，还自称了一声\"小人\"。\n——这声\"小人\"，我迟早要向他讨回来！"
+						]
+					},
+					{
+						"text": "\\r[#FF0000]？？？\\r",
+						"color": [
+							255,
+							0,
+							0,
+							1
+						],
+						"need": "false",
+						"condition": "flag:Bear_MasterKilled && !flag:isBear",
+						"action": []
+					},
+					{
+						"text": "\\r[#FF0000]妖派：陆真义\n妖派：傅教守\\r",
+						"color": [
+							255,
+							0,
+							0,
+							1
+						],
+						"condition": "flag:Bear_MasterKilled && flag:isBear",
+						"action": [
+							"\\c[30]\\d\\e\\r[#ff1a1a]妖派陆真义，胆小如鼠，妨碍我斩妖除魔！\n妖派傅教守，栽赃陷害，让我出丑！\n还说我是妖？你们才是妖！\n妖派的命运，就是被我神人斩杀！"
+						]
+					}
+				]
 			}
 		]
 	}
