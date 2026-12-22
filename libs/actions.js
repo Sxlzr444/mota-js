@@ -1161,6 +1161,7 @@ actions.prototype._clickAction = function (x, y, px, py, choiceIndex) {
         if (index >= 0 && index < choices.length) {
             var choice = choices[index];
             if (choice.need != null && choice.need != '' && !core.calValue(choice.need)) {
+                core.diagnose('warn', "选项「" + choice.text + "」无法选择：need 条件「" + choice.need + "」不满足");
                 core.playSound('操作失败');
                 core.drawTip("无法选择此项");
                 return;

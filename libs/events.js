@@ -313,7 +313,17 @@ events.prototype.doSystemEvent = function (type, data, callback) {
             console.error("ERROR in systemEvents[" + type + "]");
         }
     }
-    if (this["_sys_" + type]) return this["_sys_" + type](data, callback);
+    if (this["_sys_" + type]) {
+        try {
+            return this["_sys_" + type](data, callback);
+        }
+        catch (e) {
+            console.error(e);
+            core.diagnose('error', "系统事件 " + type + " 执行出错，已跳过：" + (e && e.message ? e.message : e));
+            if (callback) callback();
+        }
+        return;
+    }
     console.error("未知的系统事件: " + type + "！");
     if (callback) callback();
 }
@@ -617,6 +627,11 @@ events.prototype._sys_getItem = function (data, callback) {
 ////// 获得某个物品 //////
 events.prototype.getItem = function (id, num, x, y, isGentleClick, callback) {
     if (num == null) num = 1;
+    if (!core.material.items[id]) {
+        core.diagnose('error', "道具「" + id + "」不存在，无法获得");
+        if (callback) callback();
+        return;
+    }
     var itemCls = core.material.items[id].cls;
     core.removeBlock(x, y);
     core.items.getItemEffect(id, num);
@@ -944,6 +959,9 @@ events.prototype.unregisterEvent = function (type) {
 ////// 执行一个自定义事件
 events.prototype.doEvent = function (data, x, y, prefix) {
     var type = data.type;
+    if (data.floorId != null && !/^:/.test(data.floorId) && !(core.floors || {})[data.floorId] && !(((core.status || {}).maps || {})[data.floorId])) {
+        core.diagnose('error', "事件指定的楼层「" + data.floorId + "」不存在");
+    }
     if (this.actions[type]) {
         try {
             return core.doFunc(this.actions[type], this, data, x, y, prefix);
@@ -951,11 +969,35 @@ events.prototype.doEvent = function (data, x, y, prefix) {
         catch (e) {
             console.error(e);
             console.error("ERROR in actions[" + type + "]");
+            core.diagnose('error', "自定义事件 " + type + " 执行出错，已跳过该事件并继续：" + (e && e.message ? e.message : e));
+            if (this.__action_canContinueAfterError()) core.doAction();
+            return;
         }
     }
-    if (this["_action_" + type]) return this["_action_" + type](data, x, y, prefix);
+    if (this["_action_" + type]) {
+        try {
+            return this["_action_" + type](data, x, y, prefix);
+        }
+        catch (e) {
+            console.error(e);
+            core.diagnose('error', type + " 事件执行出错，已跳过该事件并继续：" + (e && e.message ? e.message : e));
+            if (this.__action_canContinueAfterError()) core.doAction();
+            return;
+        }
+    }
+    core.diagnose('error', type == null ? "事件缺少 type 字段" : "未知的自定义事件: " + type + "！");
     core.insertAction("未知的自定义事件: " + type + "！");
     core.doAction();
+}
+
+////// 事件出错后是否应当继续执行后面的事件 //////
+// 短时间内连续出错过多（比如死循环）时返回 false，避免无限循环
+events.prototype.__action_canContinueAfterError = function () {
+    let now = new Date().getTime();
+    if (this._lastErrorTime == null || now - this._lastErrorTime > 1000) this._errorCount = 0;
+    this._lastErrorTime = now;
+    this._errorCount = (this._errorCount || 0) + 1;
+    return this._errorCount <= 100;
 }
 
 events.prototype.setEvents = function (list, x, y, callback) {
@@ -1015,6 +1057,12 @@ events.prototype.doAction = function () {
     if (this._popEvents(current, prefix)) return;
     // 当前要执行的事件
     var data = current.todo.shift();
+    // 无效的事件条目（比如数组里多写了一个逗号），报错并跳过，避免整个事件卡死
+    if (data == null || (typeof data != "string" && (typeof data != "object" || data instanceof Array))) {
+        let kind = data == null ? "null" : (data instanceof Array ? "数组" : typeof data);
+        core.diagnose('error', "事件列表中存在无效的条目（" + kind + "），已跳过。请检查是否多写了逗号或括号");
+        return core.doAction();
+    }
     core.status.event.data.current = data;
     if (typeof data == "string")
         data = { "type": "text", "text": data };
@@ -1090,6 +1138,7 @@ events.prototype.insertAction = function (action, x, y, callback, addToLast) {
 events.prototype.insertCommonEvent = function (name, args, x, y, callback, addToLast) {
     var commonEvent = this.getCommonEvent(name);
     if (!commonEvent) {
+        core.diagnose('error', "公共事件「" + name + "」不存在");
         if (callback) callback();
         return;
     }
@@ -1747,6 +1796,9 @@ events.prototype._action_openDoor = function (data, x, y, prefix) {
     var loc = this.__action_getLoc(data.loc, x, y, prefix);
     var floorId = data.floorId;
     if (floorId == core.status.floorId) {
+        let block = core.getBlock(loc[0], loc[1], floorId);
+        if (block == null || block.event == null || block.event.doorInfo == null)
+            core.diagnose('warn', "openDoor 事件的位置 (" + loc[0] + "," + loc[1] + ") 没有门，事件被跳过");
         this.__action_doAsyncFunc(data.async, core.openDoor, loc[0], loc[1], data.needKey);
     }
     else {
@@ -1762,10 +1814,12 @@ events.prototype._action_closeDoor = function (data, x, y, prefix) {
 
 events.prototype._action_useItem = function (data, x, y, prefix) {
     // 考虑到可能覆盖楼传事件的问题，这里不对fly进行检查。
-    if (data.id != 'book' && core.canUseItem(data.id)) {
+    if (data.id != 'book' && core.material.items[data.id] && core.canUseItem(data.id)) {
         core.useItem(data.id, true, core.doAction);
     }
     else {
+        if (data.id != 'book' && !core.material.items[data.id])
+            core.diagnose('error', "useItem 事件指定的道具「" + data.id + "」不存在");
         core.playSound('操作失败');
         core.drawTip("当前无法使用" + ((core.material.items[data.id] || {}).name || "未知道具"));
         core.doAction();
@@ -1795,6 +1849,8 @@ events.prototype._action_disableShop = function (data, x, y, prefix) {
 
 events.prototype._action_battle = function (data, x, y, prefix) {
     if (data.id) {
+        if (!core.material.enemys[data.id])
+            core.diagnose('error', "battle 事件指定的怪物「" + data.id + "」不存在");
         this.battle(data.id, null, null, true, core.doAction);
     }
     else {
@@ -1803,12 +1859,17 @@ events.prototype._action_battle = function (data, x, y, prefix) {
             return;
         }
         var loc = this.__action_getLoc(data.loc, x, y, prefix);
+        let block = core.getBlock(loc[0], loc[1]);
+        if (block == null || block.event == null || !block.event.cls || block.event.cls.indexOf('enemy') != 0)
+            core.diagnose('warn', "battle 事件的位置 (" + loc[0] + "," + loc[1] + ") 没有怪物，事件被跳过");
         this.battle(null, loc[0], loc[1], true, core.doAction);
     }
 }
 
 events.prototype._action_trigger = function (data, x, y, prefix) {
     var loc = this.__action_getLoc(data.loc, x, y, prefix);
+    if (core.getBlock(loc[0], loc[1]) == null)
+        core.diagnose('warn', "trigger 事件的位置 (" + loc[0] + "," + loc[1] + ") 没有图块，事件被跳过");
     this._trigger_inAction(loc[0], loc[1]);
 }
 
@@ -1830,8 +1891,14 @@ events.prototype._action_insert = function (data, x, y, prefix) {
         core.setFlag('arg0', loc);
         var floorId = data.floorId;
         var which = data.which || "events";
-        var event = (core.floors[floorId][which] || [])[loc[0] + "," + loc[1]];
-        if (event) this.insertAction(event.data || event);
+        if (!core.floors[floorId]) {
+            core.diagnose('error', "insert 事件指定的楼层「" + floorId + "」不存在");
+        }
+        else {
+            var event = (core.floors[floorId][which] || [])[loc[0] + "," + loc[1]];
+            if (event) this.insertAction(event.data || event);
+            else core.diagnose('warn', "insert 事件在楼层「" + floorId + "」的 (" + loc[0] + "," + loc[1] + ") 找不到 " + which + " 事件");
+        }
     }
     core.doAction();
 }
@@ -1908,6 +1975,8 @@ events.prototype._action_addValue = function (data, x, y, prefix) {
 }
 
 events.prototype._action_setEnemy = function (data, x, y, prefix) {
+    if (!core.material.enemys[data.id])
+        core.diagnose('warn', "setEnemy 事件指定的怪物「" + data.id + "」不存在");
     this.setEnemy(data.id, data.name, data.value, data.operator, prefix, data.norefresh);
     core.doAction();
 }
@@ -2039,16 +2108,29 @@ events.prototype._precompile_if = function (data) {
 }
 
 events.prototype._action_switch = function (data, x, y, prefix) {
+    if (!(data.caseList instanceof Array)) {
+        core.diagnose('error', "switch 事件缺少 caseList（分支列表）");
+        return core.doAction();
+    }
     var key = core.calValue(data.condition, prefix)
     var list = [];
+    let matched = false;
     for (var i = 0; i < data.caseList.length; i++) {
         if (data.caseList[i]._disabled) continue;
         var condition = data.caseList[i]["case"];
         if (condition == "default" || core.calValue(condition, prefix) === key) {
+            matched = true;
             core.push(list, data.caseList[i].action);
             if (!data.caseList[i].nobreak)
                 break;
         }
+    }
+    if (!matched) {
+        let cases = [];
+        for (let j = 0; j < data.caseList.length; j++) {
+            if (data.caseList[j] && !data.caseList[j]._disabled) cases.push(data.caseList[j]["case"]);
+        }
+        core.diagnose('warn', "switch 的值「" + key + "」没有匹配任何 case，也没有 default 分支，事件被跳过。现有的 case：" + cases.join(" | "));
     }
     core.insertAction(list);
     core.doAction();
@@ -2056,6 +2138,7 @@ events.prototype._action_switch = function (data, x, y, prefix) {
 
 events.prototype._precompile_switch = function (data) {
     data.condition = core.replaceValue(data.condition);
+    if (!(data.caseList instanceof Array)) return data;
     for (var i = 0; i < data.caseList.length; i++) {
         data.caseList[i]["case"] = core.replaceValue(data.caseList[i]["case"]);
         data.caseList[i].action = this.precompile(data.caseList[i].action);
@@ -2064,12 +2147,23 @@ events.prototype._precompile_switch = function (data) {
 }
 
 events.prototype._action_choices = function (data, x, y, prefix) {
+    if (!(data.choices instanceof Array)) {
+        core.diagnose('error', "choices 事件的 choices 不是数组");
+        return this.doAction();
+    }
     data.choices = data.choices.filter(function (x) {
+        if (x == null) {
+            core.diagnose('error', "choices 中存在无效的选项（null）");
+            return false;
+        }
         if (x._disabled) return false;
         if (x.condition == null || x.condition == '') return true;
         try { return core.calValue(x.condition, prefix); } catch (e) { return true; }
     })
-    if (data.choices.length == 0) return this.doAction();
+    if (data.choices.length == 0) {
+        core.diagnose('warn', "choices 的所有选项都被 condition 条件过滤或禁用，事件被跳过");
+        return this.doAction();
+    }
     if (core.isReplaying()) {
         var action = core.status.replay.toReplay.shift();
         if (action.indexOf('choices:') == 0 && !(action == 'choices:none' && !data.timeout)) {
@@ -2110,6 +2204,11 @@ events.prototype._action_choices = function (data, x, y, prefix) {
         if (typeof data.choices[i] === 'string')
             data.choices[i] = { "text": data.choices[i] };
         data.choices[i].text = core.replaceText(data.choices[i].text, prefix);
+        let choice = data.choices[i];
+        if (choice.text == null)
+            core.diagnose('warn', "choices 的第 " + (i + 1) + " 个选项没有文字（text）");
+        if (choice.action == null || (choice.action instanceof Array && choice.action.length == 0))
+            core.diagnose('warn', "第 " + (i + 1) + " 个选项「" + choice.text + "」没有可执行的动作（action 为空），选中后不会有任何效果");
     }
     core.ui.drawChoices(core.replaceText(data.text, prefix), data.choices, data.width, null, data.multiChoices);
 }
@@ -2355,12 +2454,16 @@ events.prototype._action_restart = function (data, x, y, prefix) {
 
 events.prototype._action_function = function (data, x, y, prefix) {
     var func = data["function"];
+    if (typeof func != "string" || func.indexOf("function") != 0) {
+        core.diagnose('error', "function 事件的内容不是以 function 开头的字符串，已被忽略：" + func);
+    }
     try {
         if (typeof func == "string" && func.indexOf("function") == 0) {
             eval('(' + func + ')()');
         }
     } catch (e) {
         console.error(e);
+        core.diagnose('error', "function 事件执行出错：" + (e && e.message ? e.message : e));
     }
     if (!data.async)
         core.doAction();
@@ -2992,6 +3095,13 @@ events.prototype._updateValueByOperator = function (value, originValue, operator
 
 ////// 数值操作 //////
 events.prototype.setValue = function (name, operator, value, prefix) {
+    if (typeof name != 'string') {
+        core.diagnose('error', "setValue 的变量名无效（不是字符串）：" + name);
+        return;
+    }
+    if (!/^(status|buff|item|flag|switch|temp|global):/.test(name)) {
+        core.diagnose('warn', "setValue 的变量名「" + name + "」不是已知的类型（status:/buff:/item:/flag:/switch:/temp:/global:），不会产生任何效果");
+    }
     value = this._updateValueByOperator(core.calValue(value, prefix), core.calValue(name, prefix), operator);
     this._setValue_setStatus(name, value);
     this._setValue_setBuff(name, value);
@@ -3004,7 +3114,10 @@ events.prototype.setValue = function (name, operator, value, prefix) {
 
 events.prototype._setValue_setStatus = function (name, value) {
     if (name.indexOf("status:") !== 0) return;
-    core.setStatus(name.substring(7), value);
+    let key = name.substring(7);
+    if (core.status.hero && !(key in core.status.hero) && ['x', 'y', 'direction'].indexOf(key) < 0)
+        core.diagnose('warn', "setValue 的 status:" + key + " 不是勇士的已知属性，可能是拼写错误");
+    core.setStatus(key, value);
 }
 
 events.prototype._setValue_setBuff = function (name, value) {
@@ -3015,6 +3128,10 @@ events.prototype._setValue_setBuff = function (name, value) {
 events.prototype._setValue_setItem = function (name, value) {
     if (name.indexOf("item:") !== 0) return;
     var itemId = name.substring(5), count = core.itemCount(itemId);
+    if (!core.material.items[itemId]) {
+        core.diagnose('error', "setValue 指定的道具「" + itemId + "」不存在");
+        return;
+    }
     if (value > count) core.getItem(itemId, value - count);
     else core.setItem(itemId, value);
 }

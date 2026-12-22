@@ -77,19 +77,59 @@ utils.prototype.replaceValue = function (value) {
     return value;
 }
 
+////// 输出一条诊断信息 //////
+/*
+ * level：'error' 或 'warn'，决定使用 console.error 还是 console.warn。
+ * message：具体的提示信息。
+ * 此函数只打印到控制台，不会中断游戏；相同的提示在同一个位置只会打印一次，避免重复刷屏。
+ */
+utils.prototype.diagnose = function (level, message) {
+    let where = "";
+    try {
+        let event = core.status.event;
+        if (event && event.id == 'action' && event.data) {
+            let floorId = event.data.floorId || core.status.floorId || "未知楼层";
+            let x = event.data.x, y = event.data.y;
+            where = "楼层 " + floorId
+                + (x != null && y != null ? " (" + x + "," + y + ")" : "")
+                + (event.data.type ? " 的 " + event.data.type + " 事件" : "") + "：";
+        }
+        else if (event && event.id) {
+            where = "系统事件 " + event.id + "：";
+        }
+    } catch (e) { }
+    let text = "[mota] " + where + message;
+    core._diagnosed = core._diagnosed || {};
+    if (core._diagnosed[text]) return;
+    core._diagnosed[text] = true;
+    if (level == 'error') console.error(text);
+    else console.warn(text);
+}
+
 ////// 计算表达式的值 //////
 utils.prototype.calValue = function (value, prefix) {
     if (!core.isset(value)) return null;
     if (typeof value === 'string') {
+        let raw = value;
         if (value.indexOf(':') >= 0 || value.indexOf("flag：") >= 0 || value.indexOf('global：') >= 0) {
             if (value.indexOf('switch:') >= 0)
                 value = value.replace(/switch:([a-zA-Z0-9_]+)/g, "core.getFlag('" + (prefix || ":f@x@y") + "@$1', 0)");
             value = this.replaceValue(value);
         }
-        return eval(value);
+        try {
+            return eval(value);
+        } catch (e) {
+            core.diagnose('error', "表达式「" + raw + "」无法计算：" + (e && e.message ? e.message : e) + "。请检查是否写错了括号、逗号或引号");
+            return null;
+        }
     }
     if (value instanceof Function) {
-        return value();
+        try {
+            return value();
+        } catch (e) {
+            core.diagnose('error', "表达式函数执行出错：" + (e && e.message ? e.message : e));
+            return null;
+        }
     }
     return value;
 }
