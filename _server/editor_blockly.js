@@ -109,7 +109,7 @@ editor_blockly = function () {
      * 否则会被解析成真正的控制字符（例如 \r 变成 CR），导致编辑器无法保存。
      */
     editor_blockly.escapeControlCodes = function (code) {
-        return code.replace(/(\\+)([rficdegz])/g, function (match, slashes, letter) {
+        return code.replace(/(\\+)([rficdegzs])/g, function (match, slashes, letter) {
             return (slashes.length % 2 === 0 ? slashes : slashes + '\\') + letter;
         });
     };

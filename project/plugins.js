@@ -112,6 +112,12 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				}
 				return `\\r[${ADD_POINT_COLORS.unavailable}]坚韧\\r　${pips}　\\c[13]\\r[${ADD_POINT_COLORS.unavailable}]经验不足 · 需${params.costExp}经验\\r\\c`;
 			},
+			"逃跑文本": function () {
+				let text = "师父、师兄、傅教守，他们……全死了。"
+					+ "\n我犯了错，很大的错，现在只有逃跑——— "
+					+ "\n绕开井盖上面的城市和人们，从下水道逃出城市。"
+				return text;
+			},
 			"报劣质鞋之仇": function () {
 				/** 将flag转换为数字 */
 				let process = Number(core.getFlag("shoeSeller", 1));
@@ -145,7 +151,9 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 						break check;
 					}
 					if (process === 1) {
-						dynamicText = "\n但我光顾着纠缠妖派奸商、足裂买鞋，竟忘了送信的正事。身上钱花的差不多了，没钱交妖派郡守的出城税，只好钻井盖出城。";
+						dynamicText = "\n我得赶快将信送到，然后回武馆报到，"
+							+ "\n但我光顾着纠缠妖派奸商、足裂买鞋，竟忘了送信的正事。"
+							+ "\n身上钱花的差不多了，没钱交妖派郡守的出城税，只好钻井盖出城。";
 						break check;
 					}
 				}
@@ -207,6 +215,71 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
         let originalReplaceText = core.replaceText;
         core.replaceText = function (text, prefix) {
             return renderText(originalReplaceText.call(core, text, prefix));
+        };
+    },
+
+    /**
+     * 删除线转义符 \s（新增文本控制码）
+     * 用法：在走 core.drawTextContent 的文本里写 \s 切换删除线开/关（可跨行，同 \d、\e）：
+     *      "\\r[#999999]\\s送信\\s\\r" —— 灰色 + 删除线
+     * 实现：\s 只切换 config.strike；每画出一个字符，就在 tempCtx 该字位置补一条横线。
+     *      画在 tempCtx 上能自动继承打字机、换行、居中/对齐、HD 缩放与当前文字颜色
+     *      （tempCtx.fillStyle 就是当前字色），不用另外处理这些。
+     */
+    "strike": function () {
+        if (this.strike) return;
+
+        let originDrawChar = core.ui._drawTextContent_drawChar;
+        core.ui._drawTextContent_drawChar = function (tempCtx, content, config, ch) {
+            // \s：切换删除线开关
+            if (ch == '\\' && content.charAt(config.index) == 's') {
+                config.index++;
+                config.strike = !config.strike;
+                return this._drawTextContent_next(tempCtx, content, config);
+            }
+            // 控制字符（换行/变色/字号等）可能递归调用下一字符，交给内层调用处理，避免重复画线
+            if (ch == '\n' || ch == '\r' || ch == '\\') {
+                return originDrawChar.call(this, tempCtx, content, config, ch);
+            }
+            let before = config.blocks.length;
+            let ret = originDrawChar.call(this, tempCtx, content, config, ch);
+            if (config.strike && config.blocks.length > before) {
+                let block = config.blocks[config.blocks.length - 1];
+                if (block && block.width > 0 && !block._strikeDrawn) {
+                    block._strikeDrawn = true;
+                    let thickness = Math.max(1, config.currfont / 12);
+                    let y = block.top + config.topMargin + config.currfont * 0.5 - thickness / 2;
+                    // 此时 tempCtx.fillStyle 即当前文字颜色，线色自动与文字一致
+                    tempCtx.fillRect(block.left, y, block.width, thickness);
+                }
+            }
+            return ret;
+        };
+
+        // 选项文本的模板判定正则 /\\(?:i|c|r|d|e|g|z|n)|\n/ 不含 s：
+        // 对含 \s 但不会被判为模板的选项，前置一个零宽（不占宽、不绘制）的 \z[0] 让其走 drawTextContent 分支
+        let ensureTemplate = function (text) {
+            if (typeof text !== 'string' || text.indexOf('\\s') < 0) return text;
+            return /\\(?:i|c|r|d|e|g|z|n)|\n/.test(text) ? text : '\\z[0]' + text;
+        };
+        let originDrawChoices = core.ui.drawChoices;
+        core.ui.drawChoices = function (content, choices, width, ctx, multiChoices) {
+            if (Array.isArray(choices)) {
+                choices = choices.map(function (choice) {
+                    if (typeof choice === 'string') return ensureTemplate(choice);
+                    if (choice && typeof choice === 'object') {
+                        choice = core.clone(choice);
+                        choice.text = ensureTemplate(choice.text);
+                    }
+                    return choice;
+                });
+            }
+            return originDrawChoices.call(this, content, choices, width, ctx, multiChoices);
+        };
+        core.drawChoices = core.ui.drawChoices;
+
+        this.strike = {
+            ensureTemplate: ensureTemplate
         };
     },
     

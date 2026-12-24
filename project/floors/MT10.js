@@ -115,7 +115,34 @@ main.floors.MT10=
             {
                 "type": "autoSave"
             }
-        ]
+        ],
+        "8,1": {
+            "trigger": null,
+            "enable": false,
+            "noPass": null,
+            "displayDamage": true,
+            "opacity": 1,
+            "filter": {
+                "blur": 0,
+                "hue": 0,
+                "grayscale": 0,
+                "invert": false,
+                "shadow": 0
+            },
+            "data": [
+                "\t[神人]现在根本不能回城……",
+                {
+                    "type": "moveHero",
+                    "time": 0,
+                    "steps": [
+                        "down:0"
+                    ]
+                },
+                {
+                    "type": "moveAction"
+                }
+            ]
+        }
     },
     "changeFloor": {
         "0,6": {

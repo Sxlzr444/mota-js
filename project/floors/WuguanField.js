@@ -538,7 +538,25 @@ main.floors.WuguanField=
     ],
     "eachArrive": [],
     "parallelDo": "",
-    "events": {},
+    "events": {
+        "5,2": {
+            "trigger": null,
+            "enable": false,
+            "noPass": null,
+            "displayDamage": true,
+            "opacity": 1,
+            "filter": {
+                "blur": 0,
+                "hue": 0,
+                "grayscale": 0,
+                "invert": false,
+                "shadow": 0
+            },
+            "data": [
+                "\t[神人]我犯了很大的错……\n现在不能在城里抛头露面了。"
+            ]
+        }
+    },
     "changeFloor": {
         "0,10": {
             "floorId": "MH9",

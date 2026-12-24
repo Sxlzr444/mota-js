@@ -369,7 +369,8 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 			{
 				"type": "setValue",
 				"name": "item:teddyBear",
-				"value": "1"
+				"value": "1",
+				"norefresh": true
 			},
 			{
 				"type": "hide",
@@ -389,12 +390,38 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 			{
 				"type": "setValue",
 				"name": "item:letter",
-				"value": "0"
+				"value": "0",
+				"norefresh": true
 			},
 			{
 				"type": "setValue",
 				"name": "item:letterDestoryed",
-				"value": "1"
+				"value": "1",
+				"norefresh": true
+			},
+			{
+				"type": "show",
+				"loc": [
+					[
+						5,
+						2
+					]
+				],
+				"floorId": "WuguanField"
+			},
+			{
+				"type": "show",
+				"loc": [
+					[
+						8,
+						1
+					]
+				],
+				"floorId": "MT10"
+			},
+			{
+				"type": "setHeroIcon",
+				"name": "hero.png"
 			}
 		],
 		"灭妖心得（加点）": [
@@ -558,8 +585,17 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 					{
 						"text": "送信",
 						"icon": "letter",
+						"condition": "!flag:Bear_MasterKilled",
 						"action": [
 							"{{送信文本}}"
+						]
+					},
+					{
+						"text": "逃跑",
+						"icon": "futsuuShoe",
+						"condition": "flag:Bear_MasterKilled",
+						"action": [
+							"{{逃跑文本}}"
 						]
 					},
 					{
@@ -578,6 +614,14 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 						"condition": "flag:shiromori",
 						"action": [
 							"妖派雷郡守，钻钱眼里了！上任未久，便巧立这许多名目敛财。\n修个破井盖，能收这么多税？\n手底下那群差役也跟着狐假虎威，吃拿卡要。\n人在屋檐下，我神人暂且交了十五文\"通行税\"，还自称了一声\"小人\"。\n——这声\"小人\"，我迟早要向他讨回来！"
+						]
+					},
+					{
+						"text": "\\s\\r[#999999]送信\\r\\s",
+						"icon": "letterDestoryed",
+						"condition": "flag:Bear_MasterKilled",
+						"action": [
+							"师父死了……\n信也毁了，这个任务没有意义了。"
 						]
 					},
 					{
