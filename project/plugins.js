@@ -5,6 +5,14 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 		// 本函数将在所有资源加载完毕后，游戏开启前被执行
 	}
 },
+
+    /**
+     * 长文本关键字插件
+     * 用法：
+     *   1. 文本里直接写 {{关键字}}（道具描述、事件文本、商店文本等凡经过 core.replaceText 的地方都会替换）；
+     *   2. 代码里用 core.getText('关键字') 取值；
+     *   3. 需要处理整段模板时用 core.plugin.text.render(str)。
+     */
     "text": function () {
         if (this.text) return; // 已挂载则跳过，避免重复包装 core.replaceText
 
@@ -274,6 +282,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
             ensureTemplate: ensureTemplate
         };
     },
+
     "bleed": function () {
 		// 重要！如果游戏中出现了数值特别大的情况，需要写入超过2^53-1的数值，这里不支持，自求多福吧！ //
 		/** 因为 Infinity 在存档中会JSONfy为null，这里使用这个特殊的数字。  
@@ -797,6 +806,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
             resize();
         });
     },
+	
     "drawLight": function () {
 
 		// 绘制灯光/漆黑层效果。调用方式 core.plugin.drawLight(...)
