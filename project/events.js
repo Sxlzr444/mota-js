@@ -334,7 +334,7 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 								"text": "韧性",
 								"icon": "strength",
 								"action": [
-									"\t[韧性]提高韧性属性可以降低玩家受到的伤害，战斗中玩家受到的全部伤害会按「韧性 ÷（韧性 + 100）」的比例削减（结果向下取整）。\n当前玩家韧性值：\r[#FFD700]${core.status.hero.strength}\r，等效减伤：\r[#90EE90]${Math.round(core.status.hero.strength / (core.status.hero.strength + (core.firstData.hero.strengthFactor > 0 ? core.firstData.hero.strengthFactor : 100)) * 100)}\r%。"
+									"\t[韧性]提高韧性属性可以降低玩家受到的伤害，战斗中玩家受到的全部伤害会按「韧性 ÷（韧性 + 100）」的比例削减（结果向下取整）。\n当前玩家韧性值：\\r[#FFD700]${core.status.hero.strength}\\r，等效减伤：\\r[#90EE90]${Math.round(core.status.hero.strength / (core.status.hero.strength + (core.firstData.hero.strengthFactor > 0 ? core.firstData.hero.strengthFactor : 100)) * 100)}\\r%。"
 								]
 							},
 							{
@@ -353,9 +353,21 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 		],
 		"第一章切换到第二章中间的数字操作": [
 			{
+				"type": "comment",
+				"text": "关键剧情，已杀死师父。"
+			},
+			{
 				"type": "setValue",
 				"name": "flag:Bear_MasterKilled",
 				"value": "1"
+			},
+			{
+				"type": "comment",
+				"text": "变回人形"
+			},
+			{
+				"type": "setHeroIcon",
+				"name": "hero.png"
 			},
 			{
 				"type": "setValue",
@@ -400,6 +412,10 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 				"norefresh": true
 			},
 			{
+				"type": "comment",
+				"text": "设置不能从武馆大门出去，到城内"
+			},
+			{
 				"type": "show",
 				"loc": [
 					[
@@ -408,6 +424,10 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 					]
 				],
 				"floorId": "WuguanField"
+			},
+			{
+				"type": "comment",
+				"text": "设置不能从野外到城内"
 			},
 			{
 				"type": "show",
@@ -420,8 +440,44 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 				"floorId": "MT10"
 			},
 			{
-				"type": "setHeroIcon",
-				"name": "hero.png"
+				"type": "comment",
+				"text": "显示下水道第9层的左箭头，隐藏下水道第9层的上箭头"
+			},
+			{
+				"type": "setBlock",
+				"number": "leftPortal",
+				"loc": [
+					[
+						2,
+						5
+					]
+				],
+				"floorId": "MH9"
+			},
+			{
+				"type": "hide",
+				"loc": [
+					[
+						6,
+						5
+					]
+				],
+				"floorId": "MH9",
+				"remove": true
+			},
+			{
+				"type": "comment",
+				"text": "显示井口的下箭头"
+			},
+			{
+				"type": "setBlock",
+				"number": "downPortal",
+				"loc": [
+					[
+						0,
+						9
+					]
+				]
 			}
 		],
 		"灭妖心得（加点）": [

@@ -1,18 +1,10 @@
 var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 = 
 {
     "init": function () {
-		this._afterLoadResources = function () {
-			// 本函数将在所有资源加载完毕后，游戏开启前被执行
-		}
-	},
-
-    /**
-     * 长文本关键字插件
-     * 用法：
-     *   1. 文本里直接写 {{关键字}}（道具描述、事件文本、商店文本等凡经过 core.replaceText 的地方都会替换）；
-     *   2. 代码里用 core.getText('关键字') 取值；
-     *   3. 需要处理整段模板时用 core.plugin.text.render(str)。
-     */
+	this._afterLoadResources = function () {
+		// 本函数将在所有资源加载完毕后，游戏开启前被执行
+	}
+},
     "text": function () {
         if (this.text) return; // 已挂载则跳过，避免重复包装 core.replaceText
 
@@ -282,8 +274,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
             ensureTemplate: ensureTemplate
         };
     },
-    
-	"bleed": function () {
+    "bleed": function () {
 		// 重要！如果游戏中出现了数值特别大的情况，需要写入超过2^53-1的数值，这里不支持，自求多福吧！ //
 		/** 因为 Infinity 在存档中会JSONfy为null，这里使用这个特殊的数字。  
 		 * 因为JS神奇的特性，它减1还是它自身。  
@@ -806,7 +797,6 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
             resize();
         });
     },
-
     "drawLight": function () {
 
 		// 绘制灯光/漆黑层效果。调用方式 core.plugin.drawLight(...)
@@ -1303,6 +1293,80 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				fg2Array: this._getBgFgMapArray('fg2', floorId)
 			};
 		}
+	},
+    "fixBgFgMapAnimate": function () {
+		/* ---------- 功能说明 ---------- *
+
+		修复 hideBgFgMap / showBgFgMap 对背景层、前景层里「多帧动画图块」隐藏无效的问题：
+		这类图块隐藏后会先消失一下，但大约 0.3 秒（animateSpeed）后立刻自己画回来。
+
+		---------- 一、现象与触发条件 ---------- *
+
+		用 setBgFgBlock 把 animates（传送门、门等）/ npc / enemy / items 这类多帧图块
+		放进 bg / fg 层（本项目实例：MH9 的 1,5 事件把 leftPortal 放进背景层 bg 的 [1,5]），
+		之后再 hideBgFgMap 隐藏它，图块会先消失一下，随后立刻复原。
+		而普通的静态 tileset / terrains 图块放在 bg / fg 层时，hideBgFgMap 是正常的。
+
+		---------- 二、引擎里为什么会复原 ---------- *
+
+		1. 背景层 / 前景层的绘制会走 _drawBgFgMap → _drawMap_drawBlockInfo：
+		   每画完一个图块，还会调用 core.addGlobalAnimate(block)。
+		   只有 animate > 1 的图块会被登记进 core.status.globalAnimateObjs / autotileAnimateObjs：
+		     · animates 类图块默认 4 帧（_getAnimateFrames），autotile 动图也会登记；
+		     · 静态 tileset / terrains 的 animate 是 1，addGlobalAnimate 里直接 return，不登记。
+		   登记的内容包含坐标和层名：{ x, y, name }，其中 name 就是所在层名
+		   （'bg' / 'fg' / 'bg2' / 'fg2'，由 _drawBgFgMap 里的 block.name = name 写入）。
+
+		2. 隐藏 / 显示图层块走 core.maps._triggerBgFgMap：
+		   它只做三件事——
+		     · 把坐标写进 flag:__bgd__（show 时从里面删掉），_getBgFgMapArray 重算时把这些格当 0；
+		     · 把缓存 core.status.<name>maps[floorId] 置空；
+		     · 调用 core.redrawMap() 重绘整张地图。
+		   它【没有】对受影响的坐标调用 core.removeGlobalAnimate(x, y, name)。
+
+		3. redrawMap 只清理 bigmap.canvas 里的画布，不会清空 globalAnimateObjs；
+		   而全局动画帧 _animationFrame_globalAnimate 每 core.values.animateSpeed 毫秒
+		   （本项目 project/data.js 里是 300）遍历 globalAnimateObjs，
+		   对每个残留条目调用 core.drawBlock(block, status) → _drawBlockInfo_bgfg(...)：
+		   直接清空该格、铺地面、把原图块重画回 bg / fg 画布，并且【不检查 __bgd__】。
+		   于是 redrawMap 刚把图块擦掉，下一帧动画又把它画回来，表现为「一消失就立刻复原」。
+
+		4. 对比事件层：hideBlock → _removeBlockFromMap 里调用了 core.removeGlobalAnimate(x, y)，
+		   所以事件层的多帧图块用 hide / show 不会有这个问题，只有 bg / fg 图层块中招。
+
+		---------- 三、修复思路 ---------- *
+
+		覆写 core.maps._triggerBgFgMap：先按 loc 把每个目标坐标从动画登记表里摘掉，再走原逻辑。
+		· 隐藏（hide）时：摘掉后不会再有动画帧把它画回来，隐藏才能保持住；
+		· 显示（show）时：摘掉也无妨，随后的 redrawMap 会把该格重新画一遍，
+		  _drawMap_drawBlockInfo 会重新调用 addGlobalAnimate 把它登记回去。
+		注意第三参必须传层名 name（'bg' / 'fg' / 'bg2' / 'fg2'），
+		因为 removeGlobalAnimate(x, y, name) 是按 block.name 过滤的，层名不对就删不掉。
+
+		该修复只影响背景 / 前景层图块，不改 libs/ 下的引擎源码（改引擎行为优先在 plugins.js 复写）。
+
+		*/
+
+		if (this._bgFgMapAnimatePatched) return; // 已挂载则跳过，避免重复包装
+
+		this._bgFgMapAnimatePatched = true;
+
+		// 保存原函数：hideBgFgMap / showBgFgMap 最终都调用它
+		let _triggerBgFgMap = core.maps._triggerBgFgMap;
+
+		core.maps._triggerBgFgMap = function (type, name, loc, floorId, callback) {
+			// loc 兼容两种写法：单个 [x, y] 和坐标数组 [[x, y], [x, y], ...]
+			if (name && loc && loc.length) {
+				let list = (typeof loc[0] == 'number' && typeof loc[1] == 'number') ? [loc] : loc;
+				list.forEach(function (t) {
+					// 按「坐标 + 层名」精确移除动画登记：只清当前层该格的条目，
+					// 不会误伤同一格在别的层（如事件层）的动画
+					core.removeGlobalAnimate(t[0], t[1], name);
+				});
+			}
+			// 再执行引擎原本的逻辑：写 / 清 flag:__bgd__、清缓存、redrawMap、回调
+			return _triggerBgFgMap.apply(this, arguments);
+		};
 	},
     "itemShop": function () {
 		// 道具商店相关的插件

@@ -209,6 +209,16 @@ main.floors.MT5=
         "6,9": [
             {
                 "type": "if",
+                "condition": "(flag:Bear_MasterKilled===true)",
+                "true": [
+                    "大门紧锁，屋内无人回应。",
+                    {
+                        "type": "exit"
+                    }
+                ]
+            },
+            {
+                "type": "if",
                 "condition": "(flag:iodineBottleGet===true)",
                 "true": [
                     "\t[傅教守,man]（从屋中）感谢大侠，但我这里实在没有多的药剂了！"
