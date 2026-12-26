@@ -29,7 +29,8 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 			"MH7",
 			"MH8",
 			"MH9",
-			"WuguanField"
+			"WuguanField",
+			"MH10"
 		],
 		"floorPartitions": [],
 		"images": [
@@ -630,13 +631,14 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 		"shops": [
 			{
 				"id": "antiDemonRecords",
-				"text": "\t[灭妖录,scroll]当前经验：\\i[exp]${core.status.hero.exp}",
+				"text": "\t[灭妖录,scroll]当前经验：\\i[exp]${core.status.hero.exp}　选择条目查看",
 				"textInList": "灭妖录",
 				"mustEnable": false,
 				"disablePreview": true,
 				"choices": [
 					{
-						"text": "灭妖心得",
+						"text": "{{灭妖心得入口}}",
+						"icon": "scroll",
 						"need": "true",
 						"condition": "true",
 						"action": [
@@ -648,6 +650,7 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 					},
 					{
 						"text": "灭妖日志",
+						"icon": "book",
 						"need": "true",
 						"condition": "true",
 						"action": [
@@ -731,6 +734,14 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 			"maxTimes": 3,
 			"perPoint": 5,
 			"costExp": 15
+		},
+		"shoeShopParams": {
+			"futsuuShoe": {
+				"price": 30
+			},
+			"goodShoe": {
+				"price": 75
+			}
 		}
 	},
 	"flags": {

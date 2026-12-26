@@ -228,10 +228,10 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 		"装备商人": [
 			{
 				"type": "choices",
-				"text": "\t[装备商人,blueTrader]（点击购买）",
+				"text": "\t[装备商人,blueTrader]（点击购买）\n持有铜钱：\\i[money]${core.status.hero.money}",
 				"choices": [
 					{
-						"text": "普通鞋（\\i[money]\r[red]-30\r，\r[green]\\i[def]+4\r）",
+						"text": "{{普通鞋标签}}",
 						"icon": "futsuuShoe",
 						"need": "status:money>=30",
 						"condition": "!flag:futsuuShoeBought",
@@ -255,7 +255,7 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 						]
 					},
 					{
-						"text": "普通鞋（已购买）",
+						"text": "{{普通鞋标签}}",
 						"icon": "futsuuShoe",
 						"need": "false",
 						"condition": "flag:futsuuShoeBought",
@@ -267,7 +267,7 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 						]
 					},
 					{
-						"text": "优质鞋（\\i[money]\r[red]-75\r，\\i[def]\r[green]+8\r，\\i[mdef]\r[green]+10\r）",
+						"text": "{{优质鞋标签}}",
 						"icon": "goodShoe",
 						"need": "status:money>=75",
 						"condition": "!flag:goodShoeBought",
@@ -291,7 +291,7 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 						]
 					},
 					{
-						"text": "优质鞋（已购买）",
+						"text": "{{优质鞋标签}}",
 						"icon": "goodShoe",
 						"need": "false",
 						"condition": "flag:goodShoeBought",
@@ -304,6 +304,12 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 					},
 					{
 						"text": "不再一一购买（退出）",
+						"color": [
+							153,
+							153,
+							153,
+							1
+						],
 						"action": [
 							{
 								"type": "continue",
@@ -334,7 +340,7 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 								"text": "韧性",
 								"icon": "strength",
 								"action": [
-									"\t[韧性]提高韧性属性可以降低玩家受到的伤害，战斗中玩家受到的全部伤害会按「韧性 ÷（韧性 + 100）」的比例削减（结果向下取整）。\n当前玩家韧性值：\r[#FFD700]${core.status.hero.strength}\r，等效减伤：\r[#90EE90]${Math.round(core.status.hero.strength / (core.status.hero.strength + (core.firstData.hero.strengthFactor > 0 ? core.firstData.hero.strengthFactor : 100)) * 100)}\r%。"
+									"\t[韧性]提高韧性属性可以降低玩家受到的伤害，战斗中玩家受到的全部伤害会按「韧性 ÷（韧性 + 100）」的比例削减（结果向下取整）。\n当前玩家韧性值：\\r[#FFD700]${core.status.hero.strength}\\r，等效减伤：\\r[#90EE90]${Math.round(core.status.hero.strength / (core.status.hero.strength + (core.firstData.hero.strengthFactor > 0 ? core.firstData.hero.strengthFactor : 100)) * 100)}\\r%。"
 								]
 							},
 							{
@@ -353,9 +359,21 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 		],
 		"第一章切换到第二章中间的数字操作": [
 			{
+				"type": "comment",
+				"text": "关键剧情，已杀死师父。"
+			},
+			{
 				"type": "setValue",
 				"name": "flag:Bear_MasterKilled",
 				"value": "1"
+			},
+			{
+				"type": "comment",
+				"text": "变回人形"
+			},
+			{
+				"type": "setHeroIcon",
+				"name": "hero.png"
 			},
 			{
 				"type": "setValue",
@@ -400,6 +418,10 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 				"norefresh": true
 			},
 			{
+				"type": "comment",
+				"text": "设置不能从武馆大门出去，到城内"
+			},
+			{
 				"type": "show",
 				"loc": [
 					[
@@ -408,6 +430,10 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 					]
 				],
 				"floorId": "WuguanField"
+			},
+			{
+				"type": "comment",
+				"text": "设置不能从野外到城内"
 			},
 			{
 				"type": "show",
@@ -420,8 +446,44 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 				"floorId": "MT10"
 			},
 			{
-				"type": "setHeroIcon",
-				"name": "hero.png"
+				"type": "comment",
+				"text": "显示下水道第9层的左箭头，隐藏下水道第9层的上箭头"
+			},
+			{
+				"type": "setBlock",
+				"number": "leftPortal",
+				"loc": [
+					[
+						2,
+						5
+					]
+				],
+				"floorId": "MH9"
+			},
+			{
+				"type": "hide",
+				"loc": [
+					[
+						6,
+						5
+					]
+				],
+				"floorId": "MH9",
+				"remove": true
+			},
+			{
+				"type": "comment",
+				"text": "显示井口的下箭头"
+			},
+			{
+				"type": "setBlock",
+				"number": "downPortal",
+				"loc": [
+					[
+						0,
+						9
+					]
+				]
 			}
 		],
 		"灭妖心得（加点）": [
@@ -580,10 +642,10 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 		"灭妖日志（任务）": [
 			{
 				"type": "choices",
-				"text": "\t[灭妖日志,book]记录神人斩妖除魔的壮举\n（选择章节查看）",
+				"text": "\t[灭妖日志,book]记录神人斩妖除魔的壮举\n点击章节查看详情",
 				"choices": [
 					{
-						"text": "送信",
+						"text": "{{送信标签}}",
 						"icon": "letter",
 						"condition": "!flag:Bear_MasterKilled",
 						"action": [
@@ -591,7 +653,7 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 						]
 					},
 					{
-						"text": "逃跑",
+						"text": "{{逃跑标签}}",
 						"icon": "futsuuShoe",
 						"condition": "flag:Bear_MasterKilled",
 						"action": [
@@ -599,7 +661,7 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 						]
 					},
 					{
-						"text": "报劣质鞋之仇",
+						"text": "{{报劣质鞋之仇标签}}",
 						"icon": "charShoe",
 						"need": "flag:shoeSeller",
 						"condition": "flag:shoeSeller",
@@ -608,7 +670,7 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 						]
 					},
 					{
-						"text": "对抗强盗雷郡守",
+						"text": "{{对抗强盗雷郡守标签}}",
 						"icon": "coin",
 						"need": "flag:shiromori",
 						"condition": "flag:shiromori",
@@ -617,7 +679,7 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 						]
 					},
 					{
-						"text": "\\s\\r[#999999]送信\\r\\s",
+						"text": "{{送信作废标签}}",
 						"icon": "letterDestoryed",
 						"condition": "flag:Bear_MasterKilled",
 						"action": [

@@ -67,9 +67,62 @@ main.floors.MH9=
     "parallelDo": "",
     "events": {
         "1,5": [
-            "（封）"
+            "（封）",
+            {
+                "type": "if",
+                "condition": "flag:Bear_MasterKilled",
+                "true": [
+                    "\t[神人]（前面封路了，但我也只能闯过去了）",
+                    {
+                        "type": "animate",
+                        "name": "hand"
+                    },
+                    {
+                        "type": "hide",
+                        "loc": [
+                            [
+                                2,
+                                5
+                            ]
+                        ],
+                        "remove": true,
+                        "time": 200
+                    },
+                    {
+                        "type": "setValue",
+                        "name": "flag:MH9_signDestroyed",
+                        "value": "1"
+                    },
+                    {
+                        "type": "setBgFgBlock",
+                        "name": "bg",
+                        "number": "leftPortal",
+                        "loc": [
+                            [
+                                1,
+                                5
+                            ]
+                        ]
+                    },
+                    {
+                        "type": "hide",
+                        "remove": true,
+                        "time": 200
+                    }
+                ]
+            }
         ],
         "6,4": [
+            {
+                "type": "if",
+                "condition": "flag:Bear_MasterKilled",
+                "true": [
+                    "\t[神人]别回武馆了。",
+                    {
+                        "type": "exit"
+                    }
+                ]
+            },
             {
                 "type": "changeFloor",
                 "floorId": "WuguanField",
@@ -78,6 +131,25 @@ main.floors.MH9=
                     10
                 ],
                 "direction": "up"
+            }
+        ],
+        "7,5": [
+            {
+                "type": "autoSave"
+            },
+            {
+                "type": "hide",
+                "remove": true
+            }
+        ],
+        "0,5": [
+            {
+                "type": "changeFloor",
+                "floorId": "MH10",
+                "loc": [
+                    12,
+                    5
+                ]
             }
         ]
     },
@@ -93,8 +165,36 @@ main.floors.MH9=
     "beforeBattle": {},
     "afterBattle": {},
     "afterGetItem": {},
-    "afterOpenDoor": {},
-    "autoEvent": {},
+    "afterOpenDoor": {
+        "0,5": [
+            {
+                "type": "hideBgFgMap",
+                "name": "bg",
+                "loc": [
+                    [
+                        1,
+                        5
+                    ]
+                ]
+            },
+            {
+                "type": "setBlock",
+                "number": "leftPortal",
+                "loc": [
+                    [
+                        0,
+                        5
+                    ]
+                ],
+                "time": 200
+            }
+        ]
+    },
+    "autoEvent": {
+        "0,0": {
+            "1": null
+        }
+    },
     "cannotMove": {},
     "cannotMoveIn": {},
     "map": [

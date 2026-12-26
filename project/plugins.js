@@ -1,18 +1,10 @@
 var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 = 
 {
     "init": function () {
-		this._afterLoadResources = function () {
-			// 本函数将在所有资源加载完毕后，游戏开启前被执行
-		}
-	},
-
-    /**
-     * 长文本关键字插件
-     * 用法：
-     *   1. 文本里直接写 {{关键字}}（道具描述、事件文本、商店文本等凡经过 core.replaceText 的地方都会替换）；
-     *   2. 代码里用 core.getText('关键字') 取值；
-     *   3. 需要处理整段模板时用 core.plugin.text.render(str)。
-     */
+	this._afterLoadResources = function () {
+		// 本函数将在所有资源加载完毕后，游戏开启前被执行
+	}
+},
     "text": function () {
         if (this.text) return; // 已挂载则跳过，避免重复包装 core.replaceText
 
@@ -21,15 +13,118 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
          * 写成函数时每次取用都会重新求值，可跟随 core.values / 存档状态变化。
          */
         /**
-         * 加点界面的状态配色：可加点 / 已投入 / 不可用 / 次要说明 / 未投入进度格
-         * 只用于「灭妖心得」里的选项文本（内联 \r[颜色] 控制码）
+         * 加点界面与商店界面的状态配色：可加点/可购买 / 已投入/已购买 / 不可用 / 次要说明 / 未投入进度格
+         * 只用于「灭妖心得」「装备商人」「赃物收购者」里的选项文本（内联 \r[颜色] 控制码）
          */
         const ADD_POINT_COLORS = {
             "available": "#FFD700",
             "learned": "#90EE90",
             "unavailable": "#999999",
             "hint": "#BBBBBB",
-            "pipEmpty": "#999999"
+            "pipEmpty": "#999999",
+            "gain": "#90EE90",
+            "price": "#BBBBBB"
+        };
+
+        /**
+         * 取当前可用经验；无头环境（编辑器预览、录像检测）取不到时按 0 处理
+         * @returns {number}
+         */
+        let getHeroExp = function () {
+            let hero = (core.status || {}).hero;
+            return Number(hero && hero.exp) || 0;
+        };
+
+        /**
+         * 取当前铜钱；无头环境（编辑器预览、录像检测）取不到时按 0 处理
+         * @returns {number}
+         */
+        let getHeroMoney = function () {
+            let hero = (core.status || {}).hero;
+            return Number(hero && hero.money) || 0;
+        };
+
+        /**
+         * 生成「装备商人」里一件商品的整行标签（含颜色）：
+         * 名称 + 属性加成 + 价格 + 状态（可购买 / 钱不够 / 已购买）。
+         * 属性与价格都取自道具定义和 core.values.shoeShopParams，不在文本里重复写数值。
+         * @param {string} itemId 商品的道具 ID
+         * @param {string} boughtFlag 标记该商品是否已购买的 flag 名
+         * @returns {string}
+         */
+        let buildShoeLabel = function (itemId, boughtFlag) {
+            let item = (core.material.items || {})[itemId] || {};
+            let name = item.name || itemId;
+            let equipValue = (item.equip || {}).value || {};
+            /**
+             * 属性加成段：按 atk/def/mdef 顺序拼接图标与数值；段间只用半角空格，保证整行不超出换行线。
+             * @param {string} colorKey 加成数值使用的配色键名
+             */
+            let buildGains = function (colorKey) {
+                let gains = "";
+                ["atk", "def", "mdef"].forEach(function (key) {
+                    let value = equipValue[key];
+                    if (!value) return;
+                    gains += `\\i[${key}]\\r[${ADD_POINT_COLORS[colorKey]}]+${value}\\r `;
+                });
+                return gains;
+            };
+            let params = ((core.values || {}).shoeShopParams || {})[itemId] || {};
+            let price = params.price || 0;
+            if (Number(core.getFlag(boughtFlag, 0)) >= 1) {
+                // 已购买：整行连同加成一起置灰
+                return `\\r[${ADD_POINT_COLORS.unavailable}]${name}\\r　\\c[13]${buildGains("unavailable")}\\r[${ADD_POINT_COLORS.unavailable}]已购买\\r\\c`;
+            }
+            if (getHeroMoney() >= price) {
+                return `${name}　\\c[13]${buildGains("gain")}\\i[money]\\r[${ADD_POINT_COLORS.price}]${price}文\\r\\c　\\r[${ADD_POINT_COLORS.available}]可购买\\r`;
+            }
+            return `\\r[${ADD_POINT_COLORS.unavailable}]${name}\\r　\\c[13]${buildGains("unavailable")}\\i[money]\\r[${ADD_POINT_COLORS.unavailable}]${price}文\\r\\c　\\r[${ADD_POINT_COLORS.unavailable}]钱不够\\r`;
+        };
+
+        /**
+         * 生成「赃物收购者」里一件赃物的整行标签（含颜色）：名称 + 持有状态 + 占位标记。
+         * 收购功能尚未实现，这里只搭好界面骨架。
+         * @param {string} itemId 赃物的道具 ID
+         * @returns {string}
+         */
+        let buildLootLabel = function (itemId) {
+            let item = (core.material.items || {})[itemId] || {};
+            let name = item.name || itemId;
+            /** 持有状态：已装备 / 背包中 / 未持有 */
+            let state = "未持有";
+            try {
+                if (core.hasEquip(itemId)) state = "已装备";
+                else if (core.hasItem(itemId)) state = "背包中";
+            } catch (e) {
+                state = "未知";
+            }
+            return `${name}　\\c[13]\\r[${ADD_POINT_COLORS.hint}]${state}\\r\\c　\\r[${ADD_POINT_COLORS.unavailable}]待实现\\r`;
+        };
+
+        /**
+         * 生成「灭妖日志」里一条章节的整行标签：章节名 + 状态标记。
+         * 只标记这一条章节自身的状态，不统计也不暗示章节总数。
+         * @param {string} name 章节名
+         * @param {string} state 状态文字（如「进行中」「已了结」）
+         * @param {string} colorKey ADD_POINT_COLORS 里的键名
+         * @returns {string}
+         */
+        let buildChapterLabel = function (name, state, colorKey) {
+            return `${name}　\\r[${ADD_POINT_COLORS[colorKey]}]${state}\\r`;
+        };
+
+        /**
+         * 「灭妖心得」里当前是否有可以立刻加点的技能：
+         * 血怒未习得且经验够，或血怒已习得、坚韧未满且经验够。
+         * @returns {boolean}
+         */
+        let hasAddablePoint = function () {
+            let exp = getHeroExp();
+            if (Number(core.getFlag("hasBloodRange", 0)) < 1) {
+                return exp >= core.values.bloodRageParams.costExp;
+            }
+            let times = Number(core.getFlag("strengthValue", 0)) || 0;
+            return times < core.values.strengthParams.maxTimes && exp >= core.values.strengthParams.costExp;
         };
 
         const TEXT_KEYWORDS = {
@@ -74,7 +169,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 					return `\\r[${ADD_POINT_COLORS.learned}]血怒　已习得\\r`;
 				}
 				/** 当前可用经验 */
-				let exp = Number(core.status.hero.exp) || 0;
+				let exp = getHeroExp();
 				if (exp >= params.costExp) {
 					return `血怒　\\r[${ADD_POINT_COLORS.available}]可加点\\r　\\c[13]\\r[${ADD_POINT_COLORS.hint}]消耗${params.costExp}经验\\r\\c`;
 				}
@@ -106,11 +201,64 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 					return `\\r[${ADD_POINT_COLORS.learned}]坚韧\\r　${pips}　\\c[13]\\r[${ADD_POINT_COLORS.learned}]已满\\r\\c`;
 				}
 				/** 当前可用经验 */
-				let exp = Number(core.status.hero.exp) || 0;
+				let exp = getHeroExp();
 				if (exp >= params.costExp) {
 					return `坚韧　${pips}　\\r[${ADD_POINT_COLORS.available}]可加点\\r　\\c[13]\\r[${ADD_POINT_COLORS.hint}]消耗${params.costExp}经验\\r\\c`;
 				}
 				return `\\r[${ADD_POINT_COLORS.unavailable}]坚韧\\r　${pips}　\\c[13]\\r[${ADD_POINT_COLORS.unavailable}]经验不足 · 需${params.costExp}经验\\r\\c`;
+			},
+			/**
+			 * 「灭妖录」入口里「灭妖心得」这一行的整行标签：只说明现在有没有可加的点，不透露技能数量。
+			 */
+			"灭妖心得入口": function () {
+				if (!Number(core.getFlag("shoeSeller", 0))) {
+					return `灭妖心得　\\r[${ADD_POINT_COLORS.unavailable}]未开启\\r`;
+				}
+				if (hasAddablePoint()) {
+					return `灭妖心得　\\r[${ADD_POINT_COLORS.available}]可加点\\r`;
+				}
+				return `灭妖心得　\\r[${ADD_POINT_COLORS.hint}]暂无可加点\\r`;
+			},
+			/**
+			 * 「灭妖日志」里各章节的整行标签：章节名 + 这一章自身的状态，不统计也不暗示章节总数。
+			 */
+			"送信标签": function () {
+				return buildChapterLabel("送信", "进行中", "available");
+			},
+			"逃跑标签": function () {
+				return buildChapterLabel("逃跑", "已记录", "learned");
+			},
+			"报劣质鞋之仇标签": function () {
+				/** 与「报劣质鞋之仇」正文同一套进度：1=足裂未愈、2=可以报仇、3=仇已了结 */
+				let process = Number(core.getFlag("shoeSeller", 1));
+				if (process <= 1) return buildChapterLabel("报劣质鞋之仇", "足裂未愈", "unavailable");
+				if (process === 2) return buildChapterLabel("报劣质鞋之仇", "可了结", "available");
+				return buildChapterLabel("报劣质鞋之仇", "已了结", "learned");
+			},
+			"对抗强盗雷郡守标签": function () {
+				return buildChapterLabel("对抗强盗雷郡守", "已记录", "learned");
+			},
+			"送信作废标签": function () {
+				// 删除线只画在章节名上，状态标记跟在后面
+				return `\\s\\r[${ADD_POINT_COLORS.unavailable}]送信\\r\\s　\\r[${ADD_POINT_COLORS.unavailable}]已作废\\r`;
+			},
+			/**
+			 * 「装备商人」里两双鞋的整行标签：名称 + 属性加成 + 价格 + 状态。
+			 */
+			"普通鞋标签": function () {
+				return buildShoeLabel("futsuuShoe", "futsuuShoeBought");
+			},
+			"优质鞋标签": function () {
+				return buildShoeLabel("goodShoe", "goodShoeBought");
+			},
+			/**
+			 * 「赃物收购者」壳子里两件赃物的整行标签：名称 + 持有状态 + 占位标记。
+			 */
+			"赃物剑标签": function () {
+				return buildLootLabel("sword0");
+			},
+			"赃物盾标签": function () {
+				return buildLootLabel("shield0");
 			},
 			"逃跑文本": function () {
 				let text = "师父、师兄、傅教守，他们……全死了。"
@@ -282,8 +430,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
             ensureTemplate: ensureTemplate
         };
     },
-    
-	"bleed": function () {
+    "bleed": function () {
 		// 重要！如果游戏中出现了数值特别大的情况，需要写入超过2^53-1的数值，这里不支持，自求多福吧！ //
 		/** 因为 Infinity 在存档中会JSONfy为null，这里使用这个特殊的数字。  
 		 * 因为JS神奇的特性，它减1还是它自身。  
@@ -806,7 +953,6 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
             resize();
         });
     },
-
     "drawLight": function () {
 
 		// 绘制灯光/漆黑层效果。调用方式 core.plugin.drawLight(...)
@@ -1303,6 +1449,80 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 				fg2Array: this._getBgFgMapArray('fg2', floorId)
 			};
 		}
+	},
+    "fixBgFgMapAnimate": function () {
+		/* ---------- 功能说明 ---------- *
+
+		修复 hideBgFgMap / showBgFgMap 对背景层、前景层里「多帧动画图块」隐藏无效的问题：
+		这类图块隐藏后会先消失一下，但大约 0.3 秒（animateSpeed）后立刻自己画回来。
+
+		---------- 一、现象与触发条件 ---------- *
+
+		用 setBgFgBlock 把 animates（传送门、门等）/ npc / enemy / items 这类多帧图块
+		放进 bg / fg 层（本项目实例：MH9 的 1,5 事件把 leftPortal 放进背景层 bg 的 [1,5]），
+		之后再 hideBgFgMap 隐藏它，图块会先消失一下，随后立刻复原。
+		而普通的静态 tileset / terrains 图块放在 bg / fg 层时，hideBgFgMap 是正常的。
+
+		---------- 二、引擎里为什么会复原 ---------- *
+
+		1. 背景层 / 前景层的绘制会走 _drawBgFgMap → _drawMap_drawBlockInfo：
+		   每画完一个图块，还会调用 core.addGlobalAnimate(block)。
+		   只有 animate > 1 的图块会被登记进 core.status.globalAnimateObjs / autotileAnimateObjs：
+		     · animates 类图块默认 4 帧（_getAnimateFrames），autotile 动图也会登记；
+		     · 静态 tileset / terrains 的 animate 是 1，addGlobalAnimate 里直接 return，不登记。
+		   登记的内容包含坐标和层名：{ x, y, name }，其中 name 就是所在层名
+		   （'bg' / 'fg' / 'bg2' / 'fg2'，由 _drawBgFgMap 里的 block.name = name 写入）。
+
+		2. 隐藏 / 显示图层块走 core.maps._triggerBgFgMap：
+		   它只做三件事——
+		     · 把坐标写进 flag:__bgd__（show 时从里面删掉），_getBgFgMapArray 重算时把这些格当 0；
+		     · 把缓存 core.status.<name>maps[floorId] 置空；
+		     · 调用 core.redrawMap() 重绘整张地图。
+		   它【没有】对受影响的坐标调用 core.removeGlobalAnimate(x, y, name)。
+
+		3. redrawMap 只清理 bigmap.canvas 里的画布，不会清空 globalAnimateObjs；
+		   而全局动画帧 _animationFrame_globalAnimate 每 core.values.animateSpeed 毫秒
+		   （本项目 project/data.js 里是 300）遍历 globalAnimateObjs，
+		   对每个残留条目调用 core.drawBlock(block, status) → _drawBlockInfo_bgfg(...)：
+		   直接清空该格、铺地面、把原图块重画回 bg / fg 画布，并且【不检查 __bgd__】。
+		   于是 redrawMap 刚把图块擦掉，下一帧动画又把它画回来，表现为「一消失就立刻复原」。
+
+		4. 对比事件层：hideBlock → _removeBlockFromMap 里调用了 core.removeGlobalAnimate(x, y)，
+		   所以事件层的多帧图块用 hide / show 不会有这个问题，只有 bg / fg 图层块中招。
+
+		---------- 三、修复思路 ---------- *
+
+		覆写 core.maps._triggerBgFgMap：先按 loc 把每个目标坐标从动画登记表里摘掉，再走原逻辑。
+		· 隐藏（hide）时：摘掉后不会再有动画帧把它画回来，隐藏才能保持住；
+		· 显示（show）时：摘掉也无妨，随后的 redrawMap 会把该格重新画一遍，
+		  _drawMap_drawBlockInfo 会重新调用 addGlobalAnimate 把它登记回去。
+		注意第三参必须传层名 name（'bg' / 'fg' / 'bg2' / 'fg2'），
+		因为 removeGlobalAnimate(x, y, name) 是按 block.name 过滤的，层名不对就删不掉。
+
+		该修复只影响背景 / 前景层图块，不改 libs/ 下的引擎源码（改引擎行为优先在 plugins.js 复写）。
+
+		*/
+
+		if (this._bgFgMapAnimatePatched) return; // 已挂载则跳过，避免重复包装
+
+		this._bgFgMapAnimatePatched = true;
+
+		// 保存原函数：hideBgFgMap / showBgFgMap 最终都调用它
+		let _triggerBgFgMap = core.maps._triggerBgFgMap;
+
+		core.maps._triggerBgFgMap = function (type, name, loc, floorId, callback) {
+			// loc 兼容两种写法：单个 [x, y] 和坐标数组 [[x, y], [x, y], ...]
+			if (name && loc && loc.length) {
+				let list = (typeof loc[0] == 'number' && typeof loc[1] == 'number') ? [loc] : loc;
+				list.forEach(function (t) {
+					// 按「坐标 + 层名」精确移除动画登记：只清当前层该格的条目，
+					// 不会误伤同一格在别的层（如事件层）的动画
+					core.removeGlobalAnimate(t[0], t[1], name);
+				});
+			}
+			// 再执行引擎原本的逻辑：写 / 清 flag:__bgd__、清缓存、redrawMap、回调
+			return _triggerBgFgMap.apply(this, arguments);
+		};
 	},
     "itemShop": function () {
 		// 道具商店相关的插件

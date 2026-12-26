@@ -532,6 +532,10 @@ main.floors.WuguanField=
         },
         "\t[作者,holoVIPNut]第一章   \n神人出世\n完",
         {
+            "type": "sleep",
+            "time": 500
+        },
+        {
             "type": "setCurtain",
             "time": 2000
         }
