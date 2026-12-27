@@ -537,7 +537,28 @@ main.floors.WuguanField=
         },
         {
             "type": "setCurtain",
-            "time": 2000
+            "time": 2000,
+            "async": true
+        },
+        {
+            "type": "vibrate",
+            "direction": "diagonal1",
+            "time": 2000,
+            "speed": 1,
+            "power": 5,
+            "async": true
+        },
+        {
+            "type": "waitAsync"
+        },
+        "\t[神人]师父？师兄？\n傅先生？大家？",
+        "\t[神人]我到底……做了什么……",
+        "第一章结束，获得 \\i[exp]+20 ！",
+        {
+            "type": "setValue",
+            "name": "status:exp",
+            "operator": "+=",
+            "value": "20"
         }
     ],
     "eachArrive": [],

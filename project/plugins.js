@@ -284,17 +284,17 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
     },
 
     /**
-     * 加点面板卡片 UI（方案 B：事件层 + 选项级卡片渲染，不改动 libs）
-     * 用法：在「显示选择项」里给某个选项加 card 字段即按卡片绘制；不带 card 的选项仍按原生居中文字绘制。
-     * card 内的数值/条件支持数字或字符串表达式，每次绘制实时求值：
-     *   name        左侧技能名（默认取选项 text）
-     *   value       已投入点数（如 "flag:strengthValue"）
-     *   max         满级点数（默认 1）
-     *   cost        每次加点消耗经验（默认 0）
-     *   unlock      解锁条件表达式（可省略；为 false 时显示 lockText 与 lockHint）
-     *   exp         当前可用经验表达式（可省略，默认 core.status.hero.exp）
-     *   doneText / availableText / lockText / lockHint / noExpText  右侧状态标签文案（均有默认值）
-     * 行高保持原生 32px、各卡片独占一行（不加 inline），点击、悬停、键盘、录像与商店快捷键全部走原生逻辑。
+     * 加点面板卡片 UI（方案 B：事件层 + 选项级卡片渲染，不改动 libs）  
+     * 用法：在「显示选择项」里给某个选项加 card 字段即按卡片绘制；不带 card 的选项仍按原生居中文字绘制。  
+     * card 内的数值/条件支持数字或字符串表达式，每次绘制实时求值：  
+     *   name        左侧技能名（默认取选项 text）  
+     *   value       已投入点数（如 "flag:strengthValue"）  
+     *   max         满级点数（默认 1）  
+     *   cost        每次加点消耗经验（默认 0）  
+     *   unlock      解锁条件表达式（可省略；为 false 时显示 lockText 与 lockHint）  
+     *   exp         当前可用经验表达式（可省略，默认 core.status.hero.exp）  
+     *   doneText / availableText / lockText / lockHint / noExpText  右侧状态标签文案（均有默认值）  
+     * 行高保持原生 32px、各卡片独占一行（不加 inline），点击、悬停、键盘、录像与商店快捷键全部走原生逻辑。  
      */
     "addPointCardUI": function () {
         if (this.addPointCardUI) return;

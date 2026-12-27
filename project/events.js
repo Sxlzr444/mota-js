@@ -721,6 +721,67 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 						"action": [
 							"\\c[30]\\d\\e\\r[#ff1a1a]妖派陆真义，胆小如鼠，妨碍我斩妖除魔！\n妖派傅教守，栽赃陷害，让我出丑！\n还说我是妖？你们才是妖！\n妖派的命运，就是被我神人斩杀！"
 						]
+					},
+					{
+						"text": "退出",
+						"action": [
+							{
+								"type": "exit"
+							}
+						]
+					}
+				]
+			}
+		],
+		"MH10赃物收购者": [
+			{
+				"type": "choices",
+				"text": "\t[赃物收购者,greenMan]赃物收购者",
+				"choices": [
+					{
+						"text": "收购破旧的剑（+5\\i[money]）",
+						"icon": "sword0",
+						"condition": "item:sword0",
+						"action": [
+							{
+								"type": "setValue",
+								"name": "item:sword0",
+								"value": "0"
+							},
+							{
+								"type": "setValue",
+								"name": "status:money",
+								"operator": "+=",
+								"value": "5"
+							}
+						]
+					},
+					{
+						"text": "收购破旧的盾（+5\\i[money]）",
+						"icon": "shield0",
+						"condition": "item:shield0",
+						"action": [
+							{
+								"type": "setValue",
+								"name": "item:shield0",
+								"value": "0"
+							},
+							{
+								"type": "setValue",
+								"name": "status:money",
+								"operator": "+=",
+								"value": "5"
+							}
+						]
+					},
+					{
+						"text": "离开",
+						"action": [
+							{
+								"type": "break",
+								"n": 1
+							}
+						]
 					}
 				]
 			}
