@@ -497,8 +497,15 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 				"text": "\t[灭妖心得,scroll]神人灭妖的心得体会\n可用经验：\\i[exp]${core.status.hero.exp}　点击技能查看并加点",
 				"choices": [
 					{
-						"text": "{{血怒标签}}",
+						"text": "血怒",
 						"icon": "bloodRage",
+						"card": {
+							"name": "血怒",
+							"value": "flag:hasBloodRange>=1",
+							"max": "1",
+							"cost": "core.values.bloodRageParams.costExp",
+							"doneText": "已习得"
+						},
 						"action": [
 							{
 								"type": "if",
@@ -550,9 +557,19 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 						]
 					},
 					{
-						"text": "{{坚韧标签}}",
+						"text": "坚韧",
 						"icon": "def",
 						"need": "flag:hasBloodRange",
+						"card": {
+							"name": "坚韧",
+							"value": "flag:strengthValue",
+							"max": "core.values.strengthParams.maxTimes",
+							"cost": "core.values.strengthParams.costExp",
+							"unlock": "flag:hasBloodRange",
+							"doneText": "已满",
+							"lockText": "未解锁",
+							"lockHint": "需先习得血怒"
+						},
 						"action": [
 							{
 								"type": "if",
