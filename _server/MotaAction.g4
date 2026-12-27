@@ -948,6 +948,7 @@ action
     |   drawSelector_1_s
     |   unknown_s
     |   function_s
+    |   cardShop_s
     |   pass_s
     ;
 
@@ -2855,6 +2856,64 @@ var code = '{"text": "'+EvalString_0+'"'+IdString_0+ColorString_0+EvalString_1+E
 return code;
 */;
 
+
+cardShop_s
+    :   '卡片商店' '模式' CardShopMode_List '标题' EvalString '货币变量' EvalString? '单位名称' EvalString? BGNL? Newline '货币图标' IdString? '成交后继续' Bool '出售时显示未持有' Bool '退出按钮文字' EvalString? BGNL? Newline cardShopItem+ BEND Newline
+
+
+/* cardShop_s
+tooltip : 通用卡片商店（风格同灭妖心得技能卡片）。支持购买（buy）与收购（sell）；标题自动追加当前货币显示。展开为原生事件循环，兼容点击、键盘、录像，且在积木模式下不会丢失商品配置。
+helpUrl : /_docs/#/instruction
+previewBlock : true
+default : ["buy","欢迎光临，要点什么？","status:money","金币","money",true,true,"离开商店"]
+let fields = { "mode": CardShopMode_List_0, "text": EvalString_0, "currency": EvalString_1, "currencyLabel": EvalString_2, "currencyIcon": IdString_0, "loop": Bool_0, "sellShowMissing": Bool_1, "exitText": EvalString_3 };
+let code = '{"type": "cardShop", "mode": "' + fields.mode + '", "text": "' + fields.text + '"';
+code += fields.currency ? ', "currency": "' + fields.currency + '"' : '';
+code += fields.currencyLabel ? ', "currencyLabel": "' + fields.currencyLabel + '"' : '';
+code += fields.currencyIcon ? ', "currencyIcon": "' + fields.currencyIcon + '"' : '';
+code += ', "loop": ' + fields.loop + ', "sellShowMissing": ' + fields.sellShowMissing;
+code += fields.exitText ? ', "exitText": "' + fields.exitText + '"' : '';
+code += (block.isCollapsed() ? ', "_collapsed": true' : '') + (block.isEnabled() ? '' : ', "_disabled": true');
+code += ', "items": [\n' + cardShopItem_0 + ']},\n';
+return code;
+*/;
+
+
+
+cardShopItem
+    :   '商品物品' IdString? '商品名' EvalString? '单价' EvalString? '图标' IdString? BGNL? Newline '效果说明' EvalString? '数量' EvalString? '限购上限' EvalString? '已购计数' EvalString? BGNL? Newline '解锁条件' EvalString? '出现条件' EvalString? '按钮文案' EvalString? '完成文案' EvalString? '锁定文案' EvalString? BGNL? Newline action+
+
+
+/* cardShopItem
+tooltip : 卡片商店的商品条目（放在「卡片商店」方块底部商品列表内）。购买/收购通用；留空的参数按默认规则处理。下方 action 列表为每次成功交易后额外执行的事件。
+helpUrl : /_docs/#/instruction
+default : ["futsuuShoe","普通鞋","30","futsuuShoe","","","","","","","",""]
+allIds : ['IdString_0', 'IdString_1']
+colour : this.subColor
+let fields = { "item": IdString_0, "name": EvalString_0, "price": EvalString_1, "icon": IdString_1, "desc": EvalString_2, "num": EvalString_3, "max": EvalString_4, "value": EvalString_5, "unlock": EvalString_6, "condition": EvalString_7, "availableText": EvalString_8, "doneText": EvalString_9, "lockText": EvalString_10 };
+let itemStr = '';
+let addField = function (key, val) {
+    if (val !== '' && val != null) itemStr += (itemStr ? ', ' : '') + '"' + key + '": "' + val + '"';
+};
+addField('item', fields.item);
+addField('name', fields.name);
+addField('price', fields.price || '0');
+addField('icon', fields.icon);
+addField('desc', fields.desc);
+addField('num', fields.num);
+addField('max', fields.max);
+addField('value', fields.value);
+addField('unlock', fields.unlock);
+addField('condition', fields.condition);
+addField('availableText', fields.availableText);
+addField('doneText', fields.doneText);
+addField('lockText', fields.lockText);
+if (action_0 && action_0.trim()) itemStr += (itemStr ? ', ' : '') + '"action": [\n' + action_0 + ']';
+let extraFlags = (block.isCollapsed() ? ', "_collapsed": true' : '') + (block.isEnabled() ? '' : ', "_disabled": true');
+return '{' + itemStr + extraFlags + '},\n';
+*/;
+
+
 choicesCardContext
     :   '卡片选项' EvalString '图标' IdString? '颜色' ColorString? Colour '启用条件' EvalString? '出现条件' EvalString? BGNL? Newline '卡片名' EvalString? '已投入点数' EvalString? '满级点数' EvalString? '消耗经验' EvalString? '解锁条件' EvalString? '经验表达式' EvalString? BGNL? Newline '已习得文案' EvalString? '达成提示' EvalString? '可加点文案' EvalString? '可加点提示' EvalString? BGNL? Newline '经验不足文案' EvalString? '经验不足提示' EvalString? '未解锁文案' EvalString? '未解锁提示' EvalString? BGNL? Newline action+
 
@@ -4293,6 +4352,11 @@ Equip_List
 Key_List
     :   '黄钥匙'|'蓝钥匙'|'红钥匙'|'绿钥匙'|'铁门钥匙'
     /*Key_List ['yellowKey','blueKey','redKey','greenKey','steelKey']*/;
+
+
+CardShopMode_List
+    :   '购买商品'|'收购物品'
+    /*CardShopMode_List ['buy','sell']*/;
 
 Move_List
     :   '上'|'下'|'左'|'右'|'前'|'后'|'左上'|'左下'|'右上'|'右下'|'设置速度'

@@ -882,6 +882,43 @@ ActionParser.prototype.parseAction = function() {
       this.next = MotaActionFunctions.xmlText(isMultiChoices ? 'multiChoices_s' : 'choices_s', [
         info[3],info[0],info[1],data.timeout||0,data.width,text_choices,this.next], /* isShadow */false, /*comment*/ null, /*collapsed*/ data._collapsed, /*disabled*/ data._disabled);
       break;
+    case "cardShop": { // 通用卡片商店
+      let itemsXml = null;
+      let shopItems = Array.isArray(data.items) ? data.items : [];
+      for (let ii = shopItems.length - 1, item; item = shopItems[ii]; ii--) {
+        if (!item) continue;
+        itemsXml = MotaActionFunctions.xmlText('cardShopItem', [
+            item.item || '',
+            item.name != null ? ('' + item.name) : '',
+            item.price != null ? ('' + item.price) : '',
+            item.icon || '',
+            item.desc != null ? ('' + item.desc) : '',
+            item.num != null ? ('' + item.num) : '',
+            item.max != null ? ('' + item.max) : '',
+            item.value != null ? ('' + item.value) : '',
+            item.unlock != null ? ('' + item.unlock) : '',
+            item.condition != null ? ('' + item.condition) : '',
+            item.availableText || '',
+            item.doneText || '',
+            item.lockText || '',
+            this.insertActionList(item.action || []),
+            itemsXml],
+            /* isShadow */false, /*comment*/ null, /*collapsed*/ item._collapsed, /*disabled*/ item._disabled);
+      }
+      this.next = MotaActionFunctions.xmlText('cardShop_s', [
+        data.mode === 'sell' ? 'sell' : 'buy',
+        data.text || '',
+        data.currency || '',
+        data.currencyLabel || '',
+        data.currencyIcon != null ? data.currencyIcon : '',
+        data.loop !== false,
+        data.sellShowMissing !== false,
+        data.exitText != null ? ('' + data.exitText) : '',
+        itemsXml,
+        this.next],
+        /* isShadow */false, /*comment*/ null, /*collapsed*/ data._collapsed, /*disabled*/ data._disabled);
+      break;
+    }
     case "for": // 循环遍历
       this.next = MotaActionFunctions.xmlText('for_s',[
         this.expandEvalBlock([data.name]),

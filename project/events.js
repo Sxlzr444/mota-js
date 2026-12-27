@@ -227,26 +227,24 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 		],
 		"装备商人": [
 			{
-				"type": "choices",
-				"text": "\t[装备商人,blueTrader]（点击购买）",
-				"choices": [
+				"type": "cardShop",
+				"mode": "buy",
+				"text": "\t[装备商人,blueTrader]客官要看些什么？",
+				"currency": "status:money",
+				"currencyLabel": "金币",
+				"currencyIcon": "money",
+				"loop": true,
+				"exitText": "不再一一购买（退出）",
+				"items": [
 					{
-						"text": "普通鞋（\\i[money]\r[red]-30\r，\r[green]\\i[def]+4\r）",
+						"item": "futsuuShoe",
+						"name": "普通鞋",
 						"icon": "futsuuShoe",
-						"need": "status:money>=30",
-						"condition": "!flag:futsuuShoeBought",
+						"price": "30",
+						"max": "1",
+						"desc": "防御+4",
+						"doneText": "已购买",
 						"action": [
-							{
-								"type": "setValue",
-								"name": "status:money",
-								"operator": "-=",
-								"value": "30"
-							},
-							{
-								"type": "setValue",
-								"name": "item:futsuuShoe",
-								"value": "1"
-							},
 							{
 								"type": "setValue",
 								"name": "flag:futsuuShoeBought",
@@ -255,59 +253,18 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 						]
 					},
 					{
-						"text": "普通鞋（已购买）",
-						"icon": "futsuuShoe",
-						"need": "false",
-						"condition": "flag:futsuuShoeBought",
-						"action": [
-							{
-								"type": "function",
-								"function": "function(){\nthrow new Error(\"出错了！已购买的物品是不能再次购买的，标有（已购买）的选项应该仅预览，永不启用。\");\n}"
-							}
-						]
-					},
-					{
-						"text": "优质鞋（\\i[money]\r[red]-75\r，\\i[def]\r[green]+8\r，\\i[mdef]\r[green]+10\r）",
+						"item": "goodShoe",
+						"name": "优质鞋",
 						"icon": "goodShoe",
-						"need": "status:money>=75",
-						"condition": "!flag:goodShoeBought",
+						"price": "75",
+						"max": "1",
+						"desc": "防御+8 魔防+10",
+						"doneText": "已购买",
 						"action": [
-							{
-								"type": "setValue",
-								"name": "status:money",
-								"operator": "-=",
-								"value": "75"
-							},
-							{
-								"type": "setValue",
-								"name": "item:goodShoe",
-								"value": "1"
-							},
 							{
 								"type": "setValue",
 								"name": "flag:goodShoeBought",
 								"value": "1"
-							}
-						]
-					},
-					{
-						"text": "优质鞋（已购买）",
-						"icon": "goodShoe",
-						"need": "false",
-						"condition": "flag:goodShoeBought",
-						"action": [
-							{
-								"type": "function",
-								"function": "function(){\nthrow new Error(\"出错了！已购买的物品是不能再次购买的，标有（已购买）的选项应该仅预览，永不启用。\");\n}"
-							}
-						]
-					},
-					{
-						"text": "不再一一购买（退出）",
-						"action": [
-							{
-								"type": "continue",
-								"n": 1
 							}
 						]
 					}
@@ -735,53 +692,29 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 		],
 		"MH10赃物收购者": [
 			{
-				"type": "choices",
+				"type": "cardShop",
+				"mode": "sell",
 				"text": "\t[赃物收购者,greenMan]赃物收购者",
-				"choices": [
+				"currency": "status:money",
+				"currencyLabel": "金币",
+				"currencyIcon": "money",
+				"loop": true,
+				"sellShowMissing": false,
+				"exitText": "离开",
+				"items": [
 					{
-						"text": "收购破旧的剑（+5\\i[money]）",
+						"item": "sword0",
+						"name": "破旧的剑",
+						"price": "5",
 						"icon": "sword0",
-						"condition": "item:sword0",
-						"action": [
-							{
-								"type": "setValue",
-								"name": "item:sword0",
-								"value": "0"
-							},
-							{
-								"type": "setValue",
-								"name": "status:money",
-								"operator": "+=",
-								"value": "5"
-							}
-						]
+						"num": "1"
 					},
 					{
-						"text": "收购破旧的盾（+5\\i[money]）",
+						"item": "shield0",
+						"name": "破旧的盾",
+						"price": "5",
 						"icon": "shield0",
-						"condition": "item:shield0",
-						"action": [
-							{
-								"type": "setValue",
-								"name": "item:shield0",
-								"value": "0"
-							},
-							{
-								"type": "setValue",
-								"name": "status:money",
-								"operator": "+=",
-								"value": "5"
-							}
-						]
-					},
-					{
-						"text": "离开",
-						"action": [
-							{
-								"type": "break",
-								"n": 1
-							}
-						]
+						"num": "1"
 					}
 				]
 			}

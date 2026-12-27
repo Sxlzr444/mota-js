@@ -335,6 +335,18 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
             }
         };
 
+        /** 卡片文案支持 ${} 插值（如 ${item:xxx} 实时数量），求值失败时保持原文 */
+        let fmtCardText = function (s) {
+            if (s == null) return "";
+            s = String(s);
+            if (s.indexOf("${") < 0) return s;
+            try {
+                return core.replaceText(s);
+            } catch (e) {
+                return s;
+            }
+        };
+
         /** 把 card 配置换算成当前状态（kind + 文案 + 数值） */
         let getCardState = function (choice) {
             let card = choice.card || {};
@@ -343,6 +355,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
             let cost = Math.max(0, Number(calExpr(card.cost, 0)) || 0);
             let unlocked = card.unlock != null ? !!calExpr(card.unlock, true) : true;
             let exp = card.exp != null ? (Number(calExpr(card.exp, 0)) || 0) : (Number(calExpr("core.status.hero.exp", 0)) || 0);
+            let pips = (card.pips != null && card.pips !== '') ? !!calExpr(card.pips, true) : true;
             let kind, tag, hint;
             if (!unlocked) {
                 kind = "locked";
@@ -365,9 +378,12 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
                 "theme": CARD_THEMES[kind],
                 "max": max,
                 "value": value,
-                "name": card.name || choice.text || "",
-                "tag": tag,
-                "hint": hint
+                "name": fmtCardText(card.name || choice.text || ""),
+                "tag": fmtCardText(tag),
+                "hint": fmtCardText(hint),
+                "desc": fmtCardText(card.desc || ""),
+                "pips": pips,
+                "hintIcon": card.hintIcon ? String(card.hintIcon) : ""
             };
         };
 
@@ -398,20 +414,30 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
             let nameWidth = uiObj.calWidth(ctxName, info.name, nameFont);
             uiObj.fillText(ctxName, info.name, nameX, y + 20, theme.name, nameFont);
 
-            // 进度格（已投入实心绿、未投入空心灰）
-            let pipStartX = nameX + nameWidth + 10;
-            let pipW = info.max > 6 ? Math.max(5, Math.floor(70 / info.max)) : 11;
-            let pipGap = info.max > 6 ? 3 : 4;
-            let pipEndX = pipStartX;
-            for (let i = 0; i < info.max; i++) {
-                let px = pipStartX + i * (pipW + pipGap);
-                if (i < info.value) {
-                    uiObj.fillRoundRect(ctxName, px, y + 10, pipW, 8, 2, CARD_PIP_ON);
-                } else {
-                    uiObj.fillRoundRect(ctxName, px, y + 10, pipW, 8, 2, "rgba(255,255,255,0.05)");
-                    uiObj.strokeRoundRect(ctxName, px, y + 10, pipW, 8, 2, "#666666", 1);
+            // 进度格（已投入实心绿、未投入空心灰；card.pips 为 false 时隐藏）
+            let leftEndX = nameX + nameWidth;
+            if (info.pips !== false) {
+                let pipStartX = leftEndX + 10;
+                let pipW = info.max > 6 ? Math.max(5, Math.floor(70 / info.max)) : 11;
+                let pipGap = info.max > 6 ? 3 : 4;
+                leftEndX = pipStartX;
+                for (let i = 0; i < info.max; i++) {
+                    let px = pipStartX + i * (pipW + pipGap);
+                    if (i < info.value) {
+                        uiObj.fillRoundRect(ctxName, px, y + 10, pipW, 8, 2, CARD_PIP_ON);
+                    } else {
+                        uiObj.fillRoundRect(ctxName, px, y + 10, pipW, 8, 2, "rgba(255,255,255,0.05)");
+                        uiObj.strokeRoundRect(ctxName, px, y + 10, pipW, 8, 2, "#666666", 1);
+                    }
+                    leftEndX = px + pipW;
                 }
-                pipEndX = px + pipW;
+            }
+
+            // 名称后的副标题（如装备属性说明）
+            if (info.desc) {
+                let descFont = uiObj._buildFont(12, false);
+                uiObj.fillText(ctxName, info.desc, leftEndX + 12, y + 19, theme.hint, descFont);
+                leftEndX += 12 + uiObj.calWidth(ctxName, info.desc, descFont);
             }
 
             // 右侧状态胶囊
@@ -423,12 +449,19 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
             uiObj.setTextAlign(ctxName, "center");
             uiObj.fillText(ctxName, info.tag, pillX + pillW / 2, y + 18, theme.accent, tagFont);
 
-            // 状态说明（右对齐贴在胶囊左侧，避免各状态文案长度不同导致换行）
+            // 状态说明（带可选小图标，整组右对齐贴在胶囊左侧）
             if (info.hint) {
                 let hintFont = uiObj._buildFont(12, false);
                 let hintWidth = uiObj.calWidth(ctxName, info.hint, hintFont);
+                let iconSize = 14, iconGap = 4;
+                let hintIconInfo = info.hintIcon ? uiObj._getDrawableIconInfo(info.hintIcon) : null;
+                let hasHintIcon = !!(hintIconInfo && hintIconInfo[0]);
+                let groupW = hintWidth + (hasHintIcon ? iconSize + iconGap : 0);
                 let hintEndX = pillX - 8;
-                if (hintEndX - hintWidth > pipEndX + 6) {
+                if (hintEndX - groupW > leftEndX + 6) {
+                    if (hasHintIcon) {
+                        uiObj.drawImage(ctxName, hintIconInfo[0], 0, 32 * hintIconInfo[1], 32, 32, hintEndX - groupW, y + 8, iconSize, iconSize);
+                    }
                     uiObj.setTextAlign(ctxName, "right");
                     uiObj.fillText(ctxName, info.hint, hintEndX, y + 18, theme.hint, hintFont);
                 }
@@ -538,9 +571,186 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
             }
         };
 
+
+        /**
+         * 通用卡片商店：把 cardShop 事件展开为原生 dowhile + choices（带 card 字段）。
+         * 循环、need 过滤、键盘/鼠标点击、录像全部由引擎原生事件承担；状态与金额每次绘制实时求值。
+         */
+        let shopExpr = function (val, def) {
+            if (val == null || val === '') return def;
+            if (typeof val === 'number') return isFinite(val) ? String(val) : def;
+            return String(val);
+        };
+
+        let shopIsTrue = function (val, def) {
+            if (val == null || val === '') return def;
+            if (val === false || val === 'false' || val === 0 || val === '0') return false;
+            return true;
+        };
+
+        let autoItemDesc = function (itemId) {
+            let info = (itemId && core.material && core.material.items && core.material.items[itemId]) || null;
+            if (!info || !info.equip || !info.equip.value) return '';
+            let names = { "hp": "生命", "atk": "攻击", "def": "防御", "mdef": "魔防", "speed": "速度", "luck": "幸运" };
+            let parts = [];
+            for (let k in info.equip.value) {
+                let v = info.equip.value[k];
+                if (!v) continue;
+                parts.push((names[k] || k) + (v > 0 ? '+' : '') + v);
+            }
+            return parts.join(' ');
+        };
+
+        let buildCardShopEvent = function (data) {
+            data = data || {};
+            let mode = data.mode === 'sell' ? 'sell' : 'buy';
+            let cur = data.currency ? String(data.currency) : 'status:money';
+            let unit = data.currencyLabel != null && data.currencyLabel !== '' ? String(data.currencyLabel) : '金币';
+            let cIcon = data.currencyIcon != null ? String(data.currencyIcon) : 'money';
+            let loop = shopIsTrue(data.loop, true);
+            let sellShowMissing = shopIsTrue(data.sellShowMissing, true);
+            let exitText = data.exitText != null && data.exitText !== '' ? String(data.exitText) : '离开商店';
+            let items = Array.isArray(data.items) ? data.items : [];
+            let unitSuffix = cIcon ? '' : unit;
+
+            let choices = [];
+            for (let idx = 0; idx < items.length; idx++) {
+                let it = items[idx];
+                if (!it || it._disabled) continue;
+                let itemId = String(it.item || '').replace(/^item:/, '');
+                let itemInfo = (itemId && core.material && core.material.items && core.material.items[itemId]) || null;
+                let itemName = it.name != null && it.name !== '' ? String(it.name) : (itemInfo && itemInfo.name ? itemInfo.name : itemId);
+                let icon = it.icon != null && it.icon !== '' ? String(it.icon) : itemId;
+                let desc = it.desc != null ? String(it.desc) : autoItemDesc(itemId);
+                let priceExpr = shopExpr(it.price, '0');
+                let numExpr = shopExpr(it.num, '1');
+                let totalExpr = '(' + priceExpr + ')*(' + numExpr + ')';
+                let isNumericTotal = /^\d+(\.\d+)?$/.test(priceExpr) && /^\d+(\.\d+)?$/.test(numExpr);
+                let totalHintNum = isNumericTotal ? String(Number(priceExpr) * Number(numExpr)) : ('${' + totalExpr + '}');
+                let unlockBase = it.unlock != null && it.unlock !== '' ? String(it.unlock) : 'true';
+                let extraNeed = it.need != null && it.need !== '' ? String(it.need) : '';
+                let card, need, cond = it.condition != null && it.condition !== '' ? String(it.condition) : '';
+                let action = [];
+
+                if (mode === 'sell') {
+                    let countExpr = it.value != null && it.value !== '' ? String(it.value) : ('item:' + (itemId || '___none__'));
+                    let hasEnough = '(' + countExpr + ')>=(' + numExpr + ')';
+                    need = '(' + hasEnough + ') && (' + unlockBase + ')';
+                    let visExpr = sellShowMissing ? '' : hasEnough;
+                    if (cond) visExpr = visExpr ? '(' + visExpr + ') && (' + cond + ')' : '(' + cond + ')';
+                    card = {
+                        "name": itemName,
+                        "desc": desc,
+                        "max": "1",
+                        "value": "0",
+                        "cost": "0",
+                        "exp": cur,
+                        "pips": false,
+                        "unlock": it.unlock != null && it.unlock !== '' ? '(' + hasEnough + ') && (' + unlockBase + ')' : hasEnough,
+                        "availableText": it.availableText || '出售',
+                        "availableHint": it.availableHint != null ? it.availableHint : ('+' + totalHintNum + unitSuffix),
+                        "lockText": it.lockText || '未持有',
+                        "lockHint": it.lockHint != null ? it.lockHint : '',
+                        "hintIcon": cIcon
+                    };
+                    if (!card.desc) delete card.desc;
+                    if (!itemId) {
+                        // 无物品 ID 的自定义收购物品：仅按 unlock/need 判断可卖条件
+                        need = unlockBase;
+                        card.unlock = unlockBase;
+                    } else {
+                        action.push({ "type": "setValue", "name": "item:" + itemId, "operator": "-=", "value": numExpr });
+                    }
+                    action.push({ "type": "setValue", "name": cur, "operator": "+=", "value": totalExpr });
+                    cond = visExpr || 'true';
+                } else {
+                    let hasMax = it.max != null && it.max !== '';
+                    let maxExpr = hasMax ? shopExpr(it.max, '1') : '1';
+                    let valueExpr = hasMax ? shopExpr(it.value, itemId ? 'item:' + itemId : '0') : '0';
+                    let notSoldOut = hasMax ? ('(' + valueExpr + ')<(' + maxExpr + ')') : 'true';
+                    let afford = '(' + cur + ')>=' + totalExpr;
+                    need = '(' + afford + ') && (' + notSoldOut + ') && (' + unlockBase + ')';
+                    if (extraNeed) need += ' && (' + extraNeed + ')';
+                    card = {
+                        "name": itemName,
+                        "desc": desc,
+                        "max": maxExpr,
+                        "value": valueExpr,
+                        "cost": totalExpr,
+                        "exp": cur,
+                        "pips": it.showPips === true,
+                        "unlock": unlockBase,
+                        "doneText": it.doneText || '已购买',
+                        "doneHint": it.doneHint != null ? it.doneHint : '',
+                        "availableText": it.availableText || '购买',
+                        "availableHint": it.availableHint != null ? it.availableHint : (totalHintNum + unitSuffix),
+                        "noExpText": it.noExpText || (unit + '不足'),
+                        "noExpHint": it.noExpHint != null ? it.noExpHint : (totalHintNum + unitSuffix),
+                        "lockText": it.lockText || '未解锁',
+                        "lockHint": it.lockHint != null ? it.lockHint : '',
+                        "hintIcon": cIcon
+                    };
+                    if (!card.desc) delete card.desc;
+                    action.push({ "type": "setValue", "name": cur, "operator": "-=", "value": totalExpr });
+                    if (itemId) action.push({ "type": "setValue", "name": "item:" + itemId, "operator": "+=", "value": numExpr });
+                }
+
+                if (mode === 'sell' && extraNeed) need += ' && (' + extraNeed + ')';
+                if (it.sound !== '' ) action.push({ "type": "playSound", "name": it.sound != null ? it.sound : '确定', "stop": true });
+                if (Array.isArray(it.action) && it.action.length > 0) action = action.concat(it.action);
+                action.push({ "type": loop ? 'continue' : 'break', "n": 1 });
+
+                let choice = {
+                    "text": itemName || '商品',
+                    "need": need,
+                    "condition": cond || 'true',
+                    "card": card,
+                    "action": action
+                };
+                if (icon) choice.icon = icon;
+                choices.push(choice);
+            }
+
+            if (data.showExit !== false) {
+                let exitAction = Array.isArray(data.exitAction) ? core.clone(data.exitAction) : [];
+                exitAction.push({ "type": "break", "n": 1 });
+                choices.push({
+                    "text": exitText,
+                    "color": [153, 153, 153, 1],
+                    "action": exitAction
+                });
+            }
+
+            let title = data.text != null ? String(data.text) : '商店';
+            if (data.showCurrency !== false) {
+                if (title.indexOf('\n') < 0) title += '\n';
+                title += '当前' + unit + '：' + (cIcon ? '\\i[' + cIcon + ']' : '') + '${core.calValue(' + JSON.stringify(cur) + ')}';
+            }
+
+            return [{
+                "type": "dowhile",
+                "condition": "true",
+                "data": [{
+                    "type": "choices",
+                    "text": title,
+                    "choices": choices
+                }]
+            }];
+        };
+
+        if (core.events && core.events.registerEvent) {
+            core.events.registerEvent('cardShop', function (data, x, y) {
+                if (!data || typeof data !== 'object') return core.doAction();
+                core.insertAction(buildCardShopEvent(data), x, y);
+                core.doAction();
+            });
+        }
+
         this.addPointCardUI = {
             /** 判断选项是否含卡片项 */
-            hasCardChoice: hasCardChoice
+            hasCardChoice: hasCardChoice,
+            /** 生成 cardShop 对应的原生 dowhile + choices 事件（供自定义动作与测试调用） */
+            buildCardShopEvent: buildCardShopEvent
         };
     },
 

@@ -15,6 +15,31 @@ editor_blocklyconfig=(function(){
     return node;
   }
 
+
+  // 构造卡片商店工具箱预设 XML（在 xmlText 覆盖前调用，故复选框显式传 'TRUE'/'FALSE' 字符串）
+  let cardShopToolboxXml = function (preset) {
+    if (!MotaActionBlocks["cardShop_s"]) return "";
+    let itemsXml = null;
+    let list = preset.items || [];
+    for (let i = list.length - 1; i >= 0; i--) {
+      let it = list[i];
+      let extraXml = (it.action && it.action.length) ? MotaActionFunctions.actionParser.parseList(it.action.slice()) : null;
+      itemsXml = MotaActionFunctions.xmlText('cardShopItem', [
+        it.item || '', it.name || '', it.price != null ? ('' + it.price) : '', it.icon || '',
+        it.desc || '', it.num != null ? ('' + it.num) : '', it.max != null ? ('' + it.max) : '',
+        it.value != null ? ('' + it.value) : '', it.unlock || '', it.condition || '',
+        it.availableText || '', it.doneText || '', it.lockText || '',
+        extraXml, itemsXml
+      ]);
+    }
+    return MotaActionFunctions.xmlText('cardShop_s', [
+      preset.mode || 'buy', preset.text || '', preset.currency || '', preset.currencyLabel || '',
+      preset.currencyIcon != null ? preset.currencyIcon : '',
+      preset.loop !== false ? 'TRUE' : 'FALSE', preset.sellShowMissing !== false ? 'TRUE' : 'FALSE',
+      preset.exitText != null ? preset.exitText : '', itemsXml
+    ]);
+  };
+
   var toolboxObj = {
     '入口方块':[
       '<label text="入口方块会根据当前类型在此数组中筛选,具体控制在editor_blockly.entranceCategoryCallback中"></label>',
@@ -129,6 +154,23 @@ editor_blocklyconfig=(function(){
           {"text": "返回", "color": [153, 153, 153, 1], "action": [{"type": "continue", "n": 1}]}
         ]
       }]),
+      '<label text="通用卡片商店（积木可直接拖拽编辑，商品条目可单独拖入）"></label>',
+      cardShopToolboxXml({
+        "type": "cardShop",
+        "mode": "buy",
+        "text": "\\t[装备商人,blueTrader]客官要看些什么？",
+        "currency": "status:money",
+        "currencyLabel": "金币",
+        "currencyIcon": "money",
+        "loop": true,
+        "exitText": "不再购买（离开）",
+        "items": [
+          {"item": "futsuuShoe", "name": "普通鞋", "price": "30", "icon": "futsuuShoe", "desc": "防御+4", "max": "1", "doneText": "已购买"},
+          {"item": "goodShoe", "name": "优质鞋", "price": "75", "icon": "goodShoe", "desc": "防御+8 魔防+10", "max": "1", "doneText": "已购买"},
+          {"item": "yellowKey", "name": "黄钥匙", "price": "20", "icon": "yellowKey", "desc": "不限量供应"}
+        ]
+      }),
+      (MotaActionBlocks['cardShopItem'] ? MotaActionBlocks['cardShopItem'].xmlText() : ''),
       MotaActionBlocks['win_s'].xmlText(),
       MotaActionBlocks['lose_s'].xmlText(),
       MotaActionBlocks['restart_s'].xmlText(),
@@ -313,6 +355,38 @@ editor_blocklyconfig=(function(){
       MotaActionBlocks['evalString_e'].xmlText(),
     ],
     '常见事件模板':[
+      '<label text="通用卡片商店模板（购买模式，仿装备商人）"></label>',
+      cardShopToolboxXml({
+        "type": "cardShop",
+        "mode": "buy",
+        "text": "\\t[装备商人,blueTrader]客官要看些什么？",
+        "currency": "status:money",
+        "currencyLabel": "金币",
+        "currencyIcon": "money",
+        "loop": true,
+        "exitText": "不再购买（离开）",
+        "items": [
+          {"item": "futsuuShoe", "name": "普通鞋", "price": "30", "icon": "futsuuShoe", "desc": "防御+4", "max": "1", "doneText": "已购买"},
+          {"item": "goodShoe", "name": "优质鞋", "price": "75", "icon": "goodShoe", "desc": "防御+8 魔防+10", "max": "1", "doneText": "已购买"},
+          {"item": "yellowKey", "name": "黄钥匙", "price": "20", "icon": "yellowKey", "desc": "不限量供应"}
+        ]
+      }),
+      '<label text="通用卡片商店模板（收购模式，仿赃物收购者）"></label>',
+      cardShopToolboxXml({
+        "type": "cardShop",
+        "mode": "sell",
+        "text": "\\t[赃物收购者,greenMan]小店专收各样二手物事。",
+        "currency": "status:money",
+        "currencyLabel": "金币",
+        "currencyIcon": "money",
+        "sellShowMissing": true,
+        "loop": true,
+        "exitText": "离开",
+        "items": [
+          {"item": "sword0", "name": "破旧的剑", "price": "5", "icon": "sword0"},
+          {"item": "shield0", "name": "破旧的盾", "price": "5", "icon": "shield0"}
+        ]
+      }),
       '<label text="检测音乐如果没有开启则系统提示开启"></label>',
       MotaActionFunctions.actionParser.parseList({"type": "if", "condition": "!core.musicStatus.bgmStatus",
         "true": [
@@ -680,7 +754,7 @@ function omitedcheckUpdateFunction(event) {
         input = rule.fieldDefault(rule.args[ii])
       }
       if(noinput) input = '';
-      if(inputType==='field' && MotaActionBlocks[rule.argsGrammarName[ii]].type==='field_checkbox')input=input?'TRUE':'FALSE';
+      if(inputType==='field' && MotaActionBlocks[rule.argsGrammarName[ii]].type==='field_checkbox')input=(input===true||input==='TRUE')?'TRUE':'FALSE';
       if(inputType!=='field') {
         var subList = false;
         var subrulename = rule.argsGrammarName[ii];
