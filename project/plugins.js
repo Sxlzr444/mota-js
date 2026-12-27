@@ -283,7 +283,268 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
         };
     },
 
-    "bleed": function () {
+    /**
+     * 加点面板卡片 UI（方案 B：事件层 + 选项级卡片渲染，不改动 libs）
+     * 用法：在「显示选择项」里给某个选项加 card 字段即按卡片绘制；不带 card 的选项仍按原生居中文字绘制。
+     * card 内的数值/条件支持数字或字符串表达式，每次绘制实时求值：
+     *   name        左侧技能名（默认取选项 text）
+     *   value       已投入点数（如 "flag:strengthValue"）
+     *   max         满级点数（默认 1）
+     *   cost        每次加点消耗经验（默认 0）
+     *   unlock      解锁条件表达式（可省略；为 false 时显示 lockText 与 lockHint）
+     *   exp         当前可用经验表达式（可省略，默认 core.status.hero.exp）
+     *   doneText / availableText / lockText / lockHint / noExpText  右侧状态标签文案（均有默认值）
+     * 行高保持原生 32px、各卡片独占一行（不加 inline），点击、悬停、键盘、录像与商店快捷键全部走原生逻辑。
+     */
+    "addPointCardUI": function () {
+        if (this.addPointCardUI) return;
+        if (!core.ui) return;
+
+        /** 四种状态的配色：可加点 / 已投入满级 / 经验不足 / 未解锁 */
+        const CARD_THEMES = {
+            "available": { "bg": "rgba(255,215,0,0.12)", "border": "rgba(255,215,0,0.55)", "accent": "#FFD700", "pillBg": "rgba(255,215,0,0.18)", "name": "#FFFFFF", "hint": "#CCCCCC" },
+            "done": { "bg": "rgba(144,238,144,0.08)", "border": "rgba(144,238,144,0.35)", "accent": "#90EE90", "pillBg": "rgba(144,238,144,0.14)", "name": "#FFFFFF", "hint": "#999999" },
+            "noexp": { "bg": "rgba(255,255,255,0.03)", "border": "rgba(255,255,255,0.12)", "accent": "#8C8C8C", "pillBg": "rgba(255,255,255,0.05)", "name": "#AAAAAA", "hint": "#999999" },
+            "locked": { "bg": "rgba(255,255,255,0.02)", "border": "rgba(255,255,255,0.10)", "accent": "#777777", "pillBg": "rgba(255,255,255,0.04)", "name": "#888888", "hint": "#888888" }
+        };
+        /** 已投入进度格固定绿色，与状态边框解耦，突出「玩家已做的选择」 */
+        const CARD_PIP_ON = "#90EE90";
+
+        /** 判断选项列表是否启用了卡片模式 */
+        let hasCardChoice = function (choices) {
+            if (!Array.isArray(choices)) return false;
+            for (let i = 0; i < choices.length; i++) {
+                if (choices[i] && typeof choices[i].card === "object" && choices[i].card != null) return true;
+            }
+            return false;
+        };
+
+        /** 卡片宽度随画布宽度自适应 */
+        let getCardWidth = function () {
+            return Math.max(200, Math.min(360, core._PX_ - 60));
+        };
+
+        /** 安全求值 card 里的表达式（支持数字、字符串表达式、函数） */
+        let calExpr = function (expr, defaultValue) {
+            if (expr == null) return defaultValue;
+            try {
+                let value = core.calValue(expr);
+                return value == null ? defaultValue : value;
+            } catch (e) {
+                return defaultValue;
+            }
+        };
+
+        /** 把 card 配置换算成当前状态（kind + 文案 + 数值） */
+        let getCardState = function (choice) {
+            let card = choice.card || {};
+            let max = Math.max(1, Math.round(Number(calExpr(card.max, 1)) || 1));
+            let value = Math.max(0, Math.min(max, Math.round(Number(calExpr(card.value, 0)) || 0)));
+            let cost = Math.max(0, Number(calExpr(card.cost, 0)) || 0);
+            let unlocked = card.unlock != null ? !!calExpr(card.unlock, true) : true;
+            let exp = card.exp != null ? (Number(calExpr(card.exp, 0)) || 0) : (Number(calExpr("core.status.hero.exp", 0)) || 0);
+            let kind, tag, hint;
+            if (!unlocked) {
+                kind = "locked";
+                tag = card.lockText || "未解锁";
+                hint = card.lockHint || "";
+            } else if (value >= max) {
+                kind = "done";
+                tag = card.doneText || (max <= 1 ? "已习得" : "已满");
+                hint = card.doneHint || "";
+            } else if (exp < cost) {
+                kind = "noexp";
+                tag = card.noExpText || "经验不足";
+                hint = card.noExpHint != null ? card.noExpHint : (cost > 0 ? "需" + cost + "经验" : "");
+            } else {
+                kind = "available";
+                tag = card.availableText || "可加点";
+                hint = card.availableHint != null ? card.availableHint : (cost > 0 ? "消耗" + cost + "经验" : "");
+            }
+            return {
+                "theme": CARD_THEMES[kind],
+                "max": max,
+                "value": value,
+                "name": card.name || choice.text || "",
+                "tag": tag,
+                "hint": hint
+            };
+        };
+
+        /** 绘制一张技能卡片；rect 即命中/布局矩形 */
+        let drawSkillCard = function (uiObj, ctxName, choice, rect) {
+            let info = getCardState(choice);
+            let theme = info.theme;
+            let x = rect.x, y = rect.y, w = rect.width, h = rect.height;
+
+            // 底板、边框、左侧状态色条
+            uiObj.fillRoundRect(ctxName, x, y, w, h, 6, theme.bg);
+            uiObj.strokeRoundRect(ctxName, x, y, w, h, 6, theme.border, 1);
+            uiObj.fillRoundRect(ctxName, x + 4, y + 5, 3, h - 10, 1.5, theme.accent);
+
+            // 图标
+            let nameX = x + 14;
+            if (choice.icon != null) {
+                let iconInfo = uiObj._getDrawableIconInfo(choice.icon);
+                if (iconInfo && iconInfo[0]) {
+                    uiObj.drawImage(ctxName, iconInfo[0], 0, 32 * iconInfo[1], 32, 32, x + 11, y + 3, 22, 22);
+                }
+                nameX = x + 37;
+            }
+
+            // 技能名（左侧）
+            uiObj.setTextAlign(ctxName, "left");
+            let nameFont = uiObj._buildFont(16, true);
+            let nameWidth = uiObj.calWidth(ctxName, info.name, nameFont);
+            uiObj.fillText(ctxName, info.name, nameX, y + 20, theme.name, nameFont);
+
+            // 进度格（已投入实心绿、未投入空心灰）
+            let pipStartX = nameX + nameWidth + 10;
+            let pipW = info.max > 6 ? Math.max(5, Math.floor(70 / info.max)) : 11;
+            let pipGap = info.max > 6 ? 3 : 4;
+            let pipEndX = pipStartX;
+            for (let i = 0; i < info.max; i++) {
+                let px = pipStartX + i * (pipW + pipGap);
+                if (i < info.value) {
+                    uiObj.fillRoundRect(ctxName, px, y + 10, pipW, 8, 2, CARD_PIP_ON);
+                } else {
+                    uiObj.fillRoundRect(ctxName, px, y + 10, pipW, 8, 2, "rgba(255,255,255,0.05)");
+                    uiObj.strokeRoundRect(ctxName, px, y + 10, pipW, 8, 2, "#666666", 1);
+                }
+                pipEndX = px + pipW;
+            }
+
+            // 右侧状态胶囊
+            let tagFont = uiObj._buildFont(12, true);
+            let tagWidth = uiObj.calWidth(ctxName, info.tag, tagFont);
+            let pillW = tagWidth + 14;
+            let pillX = x + w - 10 - pillW;
+            uiObj.fillRoundRect(ctxName, pillX, y + 5, pillW, 18, 9, theme.pillBg);
+            uiObj.setTextAlign(ctxName, "center");
+            uiObj.fillText(ctxName, info.tag, pillX + pillW / 2, y + 18, theme.accent, tagFont);
+
+            // 状态说明（右对齐贴在胶囊左侧，避免各状态文案长度不同导致换行）
+            if (info.hint) {
+                let hintFont = uiObj._buildFont(12, false);
+                let hintWidth = uiObj.calWidth(ctxName, info.hint, hintFont);
+                let hintEndX = pillX - 8;
+                if (hintEndX - hintWidth > pipEndX + 6) {
+                    uiObj.setTextAlign(ctxName, "right");
+                    uiObj.fillText(ctxName, info.hint, hintEndX, y + 18, theme.hint, hintFont);
+                }
+            }
+            uiObj.setTextAlign(ctxName, "left");
+        };
+
+        /** 非卡片选项按引擎原有方式绘制（居中文字 + 可选图标） */
+        let drawPlainItem = function (uiObj, ctxName, choice, centerX, baseline) {
+            let choiceWidth = choice.width || 0;
+            let color = core.arrayToRGBA(choice.color || core.status.textAttribute.text);
+            if (main.mode == 'play' && choice.need != null && choice.need != '' && !core.calValue(choice.need)) color = '#999999';
+            uiObj.setFillStyle(ctxName, color);
+            let offset = centerX;
+            let textHasTemplate = /\\(?:i|c|r|d|e|g|z|n)|\n/.test(choice.text);
+            let textWidth = choiceWidth - (choice.icon != null ? 28 : 0);
+            if (choice.icon != null) {
+                let iconInfo = uiObj._getDrawableIconInfo(choice.icon), image = iconInfo[0], icon = iconInfo[1];
+                if (image != null) {
+                    uiObj.drawImage(ctxName, image, 0, 32 * icon, 32, 32, centerX - choiceWidth / 2, baseline - 17, 22, 22);
+                    if (textHasTemplate) offset = centerX - choiceWidth / 2 + 28;
+                    else offset += 14;
+                } else if (textHasTemplate) offset = centerX - textWidth / 2;
+            }
+            if (textHasTemplate) {
+                if (choice.icon == null) offset = centerX - textWidth / 2;
+                uiObj.drawTextContent(ctxName, choice.text, {
+                    "left": offset, "top": baseline - 16, "maxWidth": textWidth,
+                    "fontSize": 17, "bold": true, "color": color
+                });
+            } else {
+                uiObj.setTextAlign(ctxName, "center");
+                uiObj.fillText(ctxName, choice.text, offset, baseline, color);
+            }
+        };
+
+        // 复写横向位置：卡片模式下把对话框底框加宽到能包住卡片
+        let originGetHorizontal = core.ui._drawChoices_getHorizontalPosition;
+        core.ui._drawChoices_getHorizontalPosition = function (titleInfo, choices, width, ctx) {
+            let hPos = originGetHorizontal.call(this, titleInfo, choices, width, ctx);
+            if (hasCardChoice(choices)) {
+                let targetPanelWidth = getCardWidth() + 28;
+                if (hPos.width < targetPanelWidth) {
+                    let oldLeft = hPos.left;
+                    hPos.width = targetPanelWidth;
+                    hPos.left = (core._PX_ - hPos.width) / 2;
+                    hPos.right = hPos.left + hPos.width;
+                    hPos.content_left = hPos.left + (oldLeft != null ? (hPos.content_left - oldLeft) : 15);
+                    hPos.validWidth = hPos.right - hPos.content_left - 10;
+                }
+            }
+            return hPos;
+        };
+
+        // 复写选项绘制：含 card 的选项画卡片，其余画原生选项；底部选中框统一最后画
+        let originDrawChoicesItems = core.ui._drawChoices_drawChoices;
+        core.ui._drawChoices_drawChoices = function (choices, isWindowSkin, hPos, vPos, ctx) {
+            if (!hasCardChoice(choices)) {
+                return originDrawChoicesItems.call(this, choices, isWindowSkin, hPos, vPos, ctx);
+            }
+            let uiObj = this, ctxName = ctx || 'ui';
+            let rows = hPos.rows || [{ "indexes": [], "width": 0 }];
+            let choiceRects = [];
+            let cardW = getCardWidth();
+
+            for (let rowIndex = 0; rowIndex < rows.length; rowIndex++) {
+                let row = rows[rowIndex].indexes;
+                let baseline = vPos.choice_top + 32 * rowIndex;
+                if (row.length === 1) {
+                    let i = row[0];
+                    if (choices[i].card != null && typeof choices[i].card === "object") {
+                        let cardX = Math.round((core._PX_ - cardW) / 2);
+                        let rect = { "x": cardX, "y": baseline - 20, "width": cardW, "height": 28, "centerX": cardX + cardW / 2, "baseline": baseline };
+                        choiceRects[i] = rect;
+                        drawSkillCard(uiObj, ctxName, choices[i], rect);
+                    } else {
+                        let centerX = core._PX_ / 2;
+                        choiceRects[i] = { "x": centerX - (choices[i].width || 0) / 2 - 5, "y": baseline - 20, "width": (choices[i].width || 0) + 10, "height": 28, "centerX": centerX, "baseline": baseline };
+                        drawPlainItem(uiObj, ctxName, choices[i], centerX, baseline);
+                    }
+                } else {
+                    // 混入横排的非纯卡片行时退化为原生横排画法，避免重叠
+                    let cursor = core._PX_ / 2 - (rows[rowIndex].width || 0) / 2;
+                    for (let k = 0; k < row.length; k++) {
+                        let i = row[k];
+                        let choiceWidth = choices[i].width || 0;
+                        let centerX = cursor + choiceWidth / 2;
+                        choiceRects[i] = { "x": cursor - 5, "y": baseline - 20, "width": choiceWidth + 10, "height": 28, "centerX": centerX, "baseline": baseline };
+                        drawPlainItem(uiObj, ctxName, choices[i], centerX, baseline);
+                        cursor += choiceWidth + 24;
+                    }
+                }
+            }
+
+            core.status.event.ui.choiceRows = rows;
+            core.status.event.ui.choiceRects = choiceRects;
+
+            // 光标/选中框最后画，保证盖在卡片之上
+            if (choices.length > 0 && core.status.event.selection != 'none') {
+                core.status.event.selection = core.status.event.selection || 0;
+                while (core.status.event.selection < 0) core.status.event.selection += choices.length;
+                while (core.status.event.selection >= choices.length) core.status.event.selection -= choices.length;
+                let rect = choiceRects[core.status.event.selection];
+                if (rect) {
+                    uiObj.strokeRoundRect(ctxName, rect.x - 1, rect.y - 1, rect.width + 2, rect.height + 2, 7, core.status.globalAttribute.selectColor, 2);
+                }
+            }
+        };
+
+        this.addPointCardUI = {
+            /** 判断选项是否含卡片项 */
+            hasCardChoice: hasCardChoice
+        };
+    },
+
+	"bleed": function () {
 		// 重要！如果游戏中出现了数值特别大的情况，需要写入超过2^53-1的数值，这里不支持，自求多福吧！ //
 		/** 因为 Infinity 在存档中会JSONfy为null，这里使用这个特殊的数字。  
 		 * 因为JS神奇的特性，它减1还是它自身。  
