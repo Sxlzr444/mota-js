@@ -120,6 +120,15 @@ editor_blocklyconfig=(function(){
           ])
         ])
       ]),
+      MotaActionFunctions.actionParser.parseList([{
+        "type": "choices",
+        "text": "\t[灭妖心得,scroll]技能加点示例（卡片选项）\n可用经验：\\i[exp]${core.status.hero.exp}",
+        "choices": [
+          {"text": "血怒", "icon": "bloodRage", "card": {"name": "血怒", "value": "flag:hasBloodRange>=1", "max": "1", "cost": "core.values.bloodRageParams.costExp", "doneText": "已习得"}, "action": [{"type": "comment", "text": "在这里写血怒加点事件"}]},
+          {"text": "坚韧", "icon": "def", "need": "flag:hasBloodRange", "card": {"name": "坚韧", "value": "flag:strengthValue", "max": "core.values.strengthParams.maxTimes", "cost": "core.values.strengthParams.costExp", "unlock": "flag:hasBloodRange", "lockText": "未解锁", "lockHint": "需先习得血怒"}, "action": [{"type": "comment", "text": "在这里写坚韧加点事件"}]},
+          {"text": "返回", "color": [153, 153, 153, 1], "action": [{"type": "continue", "n": 1}]}
+        ]
+      }]),
       MotaActionBlocks['win_s'].xmlText(),
       MotaActionBlocks['lose_s'].xmlText(),
       MotaActionBlocks['restart_s'].xmlText(),

@@ -2805,7 +2805,7 @@ return code;
 */;
 
 choices_s
-    :   '选项' ':' EvalString_Multi? BGNL? '标题' EvalString? '图像' IdString? '超时毫秒数' Int '宽度' IntString? BGNL? Newline choicesContext+ BEND Newline
+    :   '选项' ':' EvalString_Multi? BGNL? '标题' EvalString? '图像' IdString? '超时毫秒数' Int '宽度' IntString? BGNL? Newline choiceItem+ BEND Newline
 
 
 /* choices_s
@@ -2830,7 +2830,7 @@ var code = ['{"type": "choices"',EvalString_Multi_0,Int_0,IntString_0,
     block.isCollapsed()?', "_collapsed": true':'',
     block.isEnabled()?'':', "_disabled": true',
     ', "choices": [\n',
-    choicesContext_0,
+    choiceItem_0,
 ']},\n'].join('');
 return code;
 */;
@@ -2855,8 +2855,51 @@ var code = '{"text": "'+EvalString_0+'"'+IdString_0+ColorString_0+EvalString_1+E
 return code;
 */;
 
+choicesCardContext
+    :   '卡片选项' EvalString '图标' IdString? '颜色' ColorString? Colour '启用条件' EvalString? '出现条件' EvalString? BGNL? Newline '卡片名' EvalString? '已投入点数' EvalString? '满级点数' EvalString? '消耗经验' EvalString? '解锁条件' EvalString? '经验表达式' EvalString? BGNL? Newline '已习得文案' EvalString? '达成提示' EvalString? '可加点文案' EvalString? '可加点提示' EvalString? BGNL? Newline '经验不足文案' EvalString? '经验不足提示' EvalString? '未解锁文案' EvalString? '未解锁提示' EvalString? BGNL? Newline action+
+
+
+/* choicesCardContext
+tooltip : 卡片选项（方案B技能卡片）：给带 card 的选项设置参数。各参数支持数字或字符串表达式（如 flag:xxx、core.values.xxx），留空则使用默认规则；解锁条件留空表示默认已解锁。
+helpUrl : /_docs/#/instruction
+default : ["提示文字:技能名","","","","","","","0","1","","","","","","","","","","",""]
+allIds : ['IdString_0']
+colour : this.subColor
+let cardStr = '';
+let cardAdd = function(key, val) {
+    if (val !== '' && val != null) cardStr += (cardStr ? ', ' : '') + '"' + key + '": "' + val + '"';
+};
+cardAdd('name', EvalString_3);
+cardAdd('value', EvalString_4);
+cardAdd('max', EvalString_5);
+cardAdd('cost', EvalString_6);
+cardAdd('unlock', EvalString_7);
+cardAdd('exp', EvalString_8);
+cardAdd('doneText', EvalString_9);
+cardAdd('doneHint', EvalString_10);
+cardAdd('availableText', EvalString_11);
+cardAdd('availableHint', EvalString_12);
+cardAdd('noExpText', EvalString_13);
+cardAdd('noExpHint', EvalString_14);
+cardAdd('lockText', EvalString_15);
+cardAdd('lockHint', EvalString_16);
+let cardColor = ColorString_0 ? (', "color": ['+ColorString_0+']') : '';
+let cardNeed = EvalString_1 ? (', "need": "'+EvalString_1+'"') : '';
+let cardCondition = EvalString_2 ? (', "condition": "'+EvalString_2+'"') : '';
+let cardIcon = IdString_0 ? (', "icon": "'+IdString_0+'"') : '';
+let cardCollapsed = block.isCollapsed() ? ', "_collapsed": true' : '';
+let cardDisabled = block.isEnabled() ? '' : ', "_disabled": true';
+let code = '{"text": "'+EvalString_0+'"'+cardIcon+cardColor+cardNeed+cardCondition + (cardStr ? (', "card": {'+cardStr+'}') : '') + cardCollapsed+cardDisabled+', "action": [\n'+action_0+']},\n';
+return code;
+*/;
+
+choiceItem
+    :   choicesCardContext
+    |   choicesContext
+    ;
+
 multiChoices_s
-    :   '多重选择' ':' EvalString_Multi? BGNL? '标题' EvalString? '图像' IdString? '超时毫秒数' Int '宽度' IntString? BGNL? Newline multiChoicesContext+ BEND Newline
+    :   '多重选择' ':' EvalString_Multi? BGNL? '标题' EvalString? '图像' IdString? '超时毫秒数' Int '宽度' IntString? BGNL? Newline multiChoiceItem+ BEND Newline
 
 
 /* multiChoices_s
@@ -2881,7 +2924,7 @@ var code = ['{"type": "choices", "multiChoices": true',EvalString_Multi_0,Int_0,
     block.isCollapsed()?', "_collapsed": true':'',
     block.isEnabled()?'':', "_disabled": true',
     ', "choices": [\n',
-    multiChoicesContext_0,
+    multiChoiceItem_0,
 ']},\n'].join('');
 return code;
 */;
@@ -2906,6 +2949,50 @@ var disabled=block.isEnabled()?'':', "_disabled": true';
 var code = '{"text": "'+EvalString_0+'"'+IdString_0+ColorString_0+EvalString_1+EvalString_2+Bool_0+collapsed+disabled+', "action": [\n'+action_0+']},\n';
 return code;
 */;
+
+multiChoicesCardContext
+    :   '卡片选项' EvalString '图标' IdString? '颜色' ColorString? Colour '启用条件' EvalString? '出现条件' EvalString? '并排' Bool BGNL? Newline '卡片名' EvalString? '已投入点数' EvalString? '满级点数' EvalString? '消耗经验' EvalString? '解锁条件' EvalString? '经验表达式' EvalString? BGNL? Newline '已习得文案' EvalString? '达成提示' EvalString? '可加点文案' EvalString? '可加点提示' EvalString? BGNL? Newline '经验不足文案' EvalString? '经验不足提示' EvalString? '未解锁文案' EvalString? '未解锁提示' EvalString? BGNL? Newline action+
+
+
+/* multiChoicesCardContext
+tooltip : 多重选择下的卡片选项：卡片主要用于不勾选「并排」的单行展示；勾选并排时该行会退化为原生横排样式
+helpUrl : /_docs/#/instruction
+default : ["提示文字:技能名","","","","","",false,"","0","1","","","","","","","","","","",""]
+allIds : ['IdString_0']
+colour : this.subColor
+let cardStr = '';
+let cardAdd = function(key, val) {
+    if (val !== '' && val != null) cardStr += (cardStr ? ', ' : '') + '"' + key + '": "' + val + '"';
+};
+cardAdd('name', EvalString_3);
+cardAdd('value', EvalString_4);
+cardAdd('max', EvalString_5);
+cardAdd('cost', EvalString_6);
+cardAdd('unlock', EvalString_7);
+cardAdd('exp', EvalString_8);
+cardAdd('doneText', EvalString_9);
+cardAdd('doneHint', EvalString_10);
+cardAdd('availableText', EvalString_11);
+cardAdd('availableHint', EvalString_12);
+cardAdd('noExpText', EvalString_13);
+cardAdd('noExpHint', EvalString_14);
+cardAdd('lockText', EvalString_15);
+cardAdd('lockHint', EvalString_16);
+let cardColor = ColorString_0 ? (', "color": ['+ColorString_0+']') : '';
+let cardNeed = EvalString_1 ? (', "need": "'+EvalString_1+'"') : '';
+let cardCondition = EvalString_2 ? (', "condition": "'+EvalString_2+'"') : '';
+let cardIcon = IdString_0 ? (', "icon": "'+IdString_0+'"') : '';
+let cardInline = Bool_0 ? ', "inline": true' : '';
+let cardCollapsed = block.isCollapsed() ? ', "_collapsed": true' : '';
+let cardDisabled = block.isEnabled() ? '' : ', "_disabled": true';
+let code = '{"text": "'+EvalString_0+'"'+cardIcon+cardColor+cardNeed+cardCondition+cardInline + (cardStr ? (', "card": {'+cardStr+'}') : '') + cardCollapsed+cardDisabled+', "action": [\n'+action_0+']},\n';
+return code;
+*/;
+
+multiChoiceItem
+    :   multiChoicesCardContext
+    |   multiChoicesContext
+    ;
 
 confirm_s
     :   '显示确认框' ':' EvalString_Multi '超时毫秒数' Int BGNL? '确定的场合' ':' '（默认选中' Bool '）' BGNL? Newline action+ '取消的场合' ':' BGNL? Newline action+ BEND Newline

@@ -865,7 +865,9 @@ ActionParser.prototype.parseAction = function() {
       var text_choices = null;
       for(var ii=data.choices.length-1,choice;choice=data.choices[ii];ii--) {
         choice.color = this.Colour(choice.color);
-        if (isMultiChoices) {
+        if (choice.card && typeof choice.card === 'object') {
+          text_choices = this.buildChoiceCardXml(choice, text_choices, isMultiChoices, this.insertActionList(choice.action || []));
+        } else if (isMultiChoices) {
           text_choices=MotaActionFunctions.xmlText('multiChoicesContext', [
             choice.text,choice.icon,choice.color,'rgba('+choice.color+')',choice.need||'',choice.condition||'',!!choice.inline,this.insertActionList(choice.action),text_choices],
              /* isShadow */false, /*comment*/ null, /*collapsed*/ choice._collapsed, /*disabled*/ choice._disabled);
@@ -1237,6 +1239,27 @@ ActionParser.prototype.getTitleAndPosition = function (string) {
 
 ActionParser.prototype.Colour = function(color) {
   return color?JSON.stringify(color).slice(1,-1):null;
+}
+
+// 将带 card 字段的选项导出为卡片子选项积木 XML，card 内留空字段交由运行时插件使用默认值
+ActionParser.prototype.buildChoiceCardXml = function (choice, textChoices, isMultiChoices, actionXml) {
+  let card = choice.card || {};
+  let cardKeys = [
+    'name', 'value', 'max', 'cost', 'unlock', 'exp',
+    'doneText', 'doneHint', 'availableText', 'availableHint',
+    'noExpText', 'noExpHint', 'lockText', 'lockHint'
+  ];
+  let cardArgs = [];
+  for (let k = 0; k < cardKeys.length; k++) {
+    let v = card[cardKeys[k]];
+    cardArgs.push(v != null ? String(v) : '');
+  }
+  let baseArgs = isMultiChoices
+    ? [choice.text, choice.icon, choice.color, 'rgba('+choice.color+')', choice.need||'', choice.condition||'', !!choice.inline]
+    : [choice.text, choice.icon, choice.color, 'rgba('+choice.color+')', choice.need||'', choice.condition||''];
+  return MotaActionFunctions.xmlText(isMultiChoices ? 'multiChoicesCardContext' : 'choicesCardContext',
+    baseArgs.concat(cardArgs, [actionXml, textChoices]),
+    /* isShadow */false, /*comment*/ null, /*collapsed*/ choice._collapsed, /*disabled*/ choice._disabled);
 }
 
 ActionParser.prototype.matchId = function(args) {

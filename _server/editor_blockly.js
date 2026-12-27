@@ -956,7 +956,7 @@ editor_blockly = function () {
         var supportedDisabledBlocks = [
             'text_0_s', 'text_1_s', 'text_2_s', 'if_s', 'if_1_s', 'confirm_s', 'switch_s', 'choices_s', 'multiChoices_s',
             'for_s', 'forEach_s', 'while_s', 'dowhile_s', 'wait_s', 'previewUI_s',
-            'waitContext_1', 'waitContext_2', 'waitContext_3', 'switchCase', 'choicesContext', 'multiChoicesContext'
+            'waitContext_1', 'waitContext_2', 'waitContext_3', 'switchCase', 'choicesContext', 'multiChoicesContext', 'choicesCardContext', 'multiChoicesCardContext'
         ];
         return supportedDisabledBlocks.indexOf(block.type || "") >= 0;
     }
