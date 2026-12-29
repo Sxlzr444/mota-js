@@ -2887,6 +2887,7 @@ cardShopItem
 /* cardShopItem
 tooltip : 卡片商店的商品条目（放在「卡片商店」方块底部商品列表内）。购买/收购通用；留空的参数按默认规则处理。下方 action 列表为每次成功交易后额外执行的事件。
 helpUrl : /_docs/#/instruction
+previewBlock : true
 default : ["futsuuShoe","普通鞋","30","futsuuShoe","","","","","","","",""]
 allIds : ['IdString_0', 'IdString_1']
 colour : this.subColor
@@ -2921,6 +2922,7 @@ choicesCardContext
 /* choicesCardContext
 tooltip : 卡片选项（方案B技能卡片）：给带 card 的选项设置参数。各参数支持数字或字符串表达式（如 flag:xxx、core.values.xxx），留空则使用默认规则；解锁条件留空表示默认已解锁。
 helpUrl : /_docs/#/instruction
+previewBlock : true
 default : ["提示文字:技能名","","","","","","","0","1","","","","","","","","","","",""]
 allIds : ['IdString_0']
 colour : this.subColor
@@ -2952,8 +2954,37 @@ let code = '{"text": "'+EvalString_0+'"'+cardIcon+cardColor+cardNeed+cardConditi
 return code;
 */;
 
+textCardContext
+    :   '文字卡片' EvalString '图标' IdString? '配色' TextCardTheme_List BGNL? Newline '描述说明' EvalString? '右侧标签' EvalString? '标签旁提示' EvalString? '提示图标' IdString? BGNL? Newline '启用条件' EvalString? '出现条件' EvalString? BGNL? Newline action+
+
+
+/* textCardContext
+tooltip : 通用文字卡片选项（放在「选项」积木的子选项列表内，可与普通子选项、技能加点卡片混排）。只显示文字，不绑定加点或商店逻辑；编译为原生 choices 中带 card 字段的选项。「文字卡片」后的输入框即卡片主文字；描述说明显示在主文字右侧；右侧标签留空则不显示胶囊；启用条件（need）不满足时原生不可点击且卡片变灰；出现条件（condition）不满足时该选项隐藏。
+helpUrl : /_docs/#/instruction
+previewBlock : true
+default : ["询问情况","","normal","镇外最近不太平","情报","","","",""]
+allIds : ['IdString_0', 'IdString_1']
+colour : this.subColor
+let cardStr = '"plain": true';
+let cardAdd = function(key, val) {
+    if (val !== '' && val != null) cardStr += ', "' + key + '": "' + val + '"';
+};
+cardAdd('kind', TextCardTheme_List_0);
+cardAdd('desc', EvalString_1);
+cardAdd('tag', EvalString_2);
+cardAdd('hint', EvalString_3);
+cardAdd('hintIcon', IdString_1);
+let tcIcon = IdString_0 ? (', "icon": "' + IdString_0 + '"') : '';
+let tcNeed = EvalString_4 ? (', "need": "' + EvalString_4 + '"') : '';
+let tcCondition = EvalString_5 ? (', "condition": "' + EvalString_5 + '"') : '';
+let tcCollapsed = block.isCollapsed() ? ', "_collapsed": true' : '';
+let tcDisabled = block.isEnabled() ? '' : ', "_disabled": true';
+return '{"text": "' + EvalString_0 + '"' + tcIcon + tcNeed + tcCondition + ', "card": {' + cardStr + '}' + tcCollapsed + tcDisabled + ', "action": [\n' + action_0 + ']},\n';
+*/;
+
 choiceItem
     :   choicesCardContext
+    |   textCardContext
     |   choicesContext
     ;
 
@@ -3016,6 +3047,7 @@ multiChoicesCardContext
 /* multiChoicesCardContext
 tooltip : 多重选择下的卡片选项：卡片主要用于不勾选「并排」的单行展示；勾选并排时该行会退化为原生横排样式
 helpUrl : /_docs/#/instruction
+previewBlock : true
 default : ["提示文字:技能名","","","","","",false,"","0","1","","","","","","","","","","",""]
 allIds : ['IdString_0']
 colour : this.subColor
@@ -4357,6 +4389,10 @@ Key_List
 CardShopMode_List
     :   '购买商品'|'收购物品'
     /*CardShopMode_List ['buy','sell']*/;
+
+TextCardTheme_List
+    :   '默认'|'金色'|'绿色'|'灰白'|'暗灰'
+    /*TextCardTheme_List ['normal','available','done','noexp','locked']*/;
 
 Move_List
     :   '上'|'下'|'左'|'右'|'前'|'后'|'左上'|'左下'|'右上'|'右下'|'设置速度'

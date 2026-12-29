@@ -269,6 +269,91 @@ editor_blockly = function () {
 
     var _isTextAttributeSet = false;
 
+    /** 卡片商店 / 文字卡片 / 卡片选项的专用预览：统一转成原生 choices 交给 uievent.previewUI 绘制 */
+    editor_blockly.previewCardEvent = function (b) {
+        let runBlockCode = function (blk) {
+            let codeStr = "[" + editor_blockly.escapeControlCodes(Blockly.JavaScript.blockToCode(blk)) + "]";
+            let arr = eval(codeStr);
+            return (arr && arr.length > 0) ? arr[0] : null;
+        };
+        let findParentBlock = function (blk, types) {
+            let cur = (blk && blk.getParent) ? blk.getParent() : null;
+            while (cur) {
+                if (types.indexOf(cur.type) >= 0) return cur;
+                cur = (cur.getParent) ? cur.getParent() : null;
+            }
+            return null;
+        };
+        let filterByCondition = function (choices) {
+            if (!Array.isArray(choices)) return [];
+            return choices.filter(function (ch) {
+                if (!ch) return false;
+                if (ch.condition == null || ch.condition === '') return true;
+                try { return !!core.calValue(ch.condition); } catch (e) { return true; }
+            });
+        };
+        let ensureTextAttribute = function () {
+            if (!_isTextAttributeSet) {
+                core.status.textAttribute = core.clone(core.initStatus.textAttribute);
+                _isTextAttributeSet = true;
+            }
+        };
+
+        let previewEvent = null;
+        if (b.type == 'cardShop_s' || b.type == 'cardShopItem') {
+            let shopBlock = b.type == 'cardShop_s' ? b : findParentBlock(b, ['cardShop_s']);
+            let shopData = shopBlock ? runBlockCode(shopBlock) : null;
+            if (!shopData || shopData.type !== 'cardShop') {
+                let singleItem = runBlockCode(b);
+                shopData = {
+                    "type": "cardShop",
+                    "text": '商品预览',
+                    "items": singleItem ? [singleItem] : []
+                };
+            }
+            let choicesObj = null;
+            if (core.plugin && core.plugin.addPointCardUI && core.plugin.addPointCardUI.buildCardShopEvent) {
+                let expanded = core.plugin.addPointCardUI.buildCardShopEvent(shopData);
+                choicesObj = (expanded && expanded[0] && expanded[0].data) ? expanded[0].data[0] : null;
+            }
+            if (!choicesObj || choicesObj.type !== 'choices') {
+                // 插件未就绪时的兜底预览：按商品名/单价简单拼卡片选项
+                let fallbackChoices = (shopData.items || []).filter(function (it) { return it && !it._disabled; }).map(function (it) {
+                    return { "text": it.name || it.item || '商品', "card": { "plain": true, "pips": false, "tag": (it.price || '0') + ' ' + (shopData.currencyLabel || '金币') } };
+                });
+                fallbackChoices.push({ "text": shopData.exitText || '离开商店', "color": [153, 153, 153, 1] });
+                choicesObj = { "type": "choices", "text": shopData.text || '商店', "choices": fallbackChoices };
+            }
+            // 按出现条件过滤（如收购模式 sellShowMissing:false 隐藏未持有物），与实际游戏画面一致
+            choicesObj.choices = filterByCondition(choicesObj.choices);
+            previewEvent = choicesObj;
+        } else {
+            let choiceBlock = findParentBlock(b, ['choices_s', 'multiChoices_s']);
+            if (choiceBlock) {
+                let ev = runBlockCode(choiceBlock);
+                if (ev) {
+                    // uievent.drawPreviewUI 只识别 type == 'choices'，multiChoices 通过 multiChoices 标志传入 drawChoices
+                    previewEvent = (ev.type === 'multiChoices') ? Object.assign({}, ev, { "type": "choices", "multiChoices": true }) : ev;
+                }
+            } else {
+                let item = runBlockCode(b);
+                if (item) {
+                    previewEvent = {
+                        "type": "choices",
+                        "text": '卡片预览',
+                        "multiChoices": b.type == 'multiChoicesCardContext',
+                        "choices": [item]
+                    };
+                }
+            }
+        }
+
+        if (!previewEvent || !Array.isArray(previewEvent.choices)) return false;
+        ensureTextAttribute();
+        editor.uievent.previewUI([previewEvent]);
+        return true;
+    };
+
     editor_blockly.previewBlock = function (b, args) {
 
         var previewTextDrawing = function (content) {
@@ -314,6 +399,12 @@ editor_blockly = function () {
             if (b.type == 'textDrawing') {
                 previewTextDrawing(Blockly.JavaScript.blockToCode(b));
                 return true;
+            }
+
+            // 卡片类积木（主块与子条目都支持双击预览）
+            if (b.type == 'cardShop_s' || b.type == 'cardShopItem' ||
+                b.type == 'textCardContext' || b.type == 'choicesCardContext' || b.type == 'multiChoicesCardContext') {
+                return editor_blockly.previewCardEvent(b);
             }
 
             var code = "[" + editor_blockly.escapeControlCodes(Blockly.JavaScript.blockToCode(b)) + "]";
@@ -956,7 +1047,7 @@ editor_blockly = function () {
         var supportedDisabledBlocks = [
             'text_0_s', 'text_1_s', 'text_2_s', 'if_s', 'if_1_s', 'confirm_s', 'switch_s', 'choices_s', 'multiChoices_s',
             'for_s', 'forEach_s', 'while_s', 'dowhile_s', 'wait_s', 'previewUI_s',
-            'waitContext_1', 'waitContext_2', 'waitContext_3', 'switchCase', 'choicesContext', 'multiChoicesContext', 'choicesCardContext', 'multiChoicesCardContext', 'cardShop_s', 'cardShopItem'
+            'waitContext_1', 'waitContext_2', 'waitContext_3', 'switchCase', 'choicesContext', 'multiChoicesContext', 'choicesCardContext', 'multiChoicesCardContext', 'cardShop_s', 'cardShopItem', 'textCardContext'
         ];
         return supportedDisabledBlocks.indexOf(block.type || "") >= 0;
     }

@@ -1281,6 +1281,20 @@ ActionParser.prototype.Colour = function(color) {
 // 将带 card 字段的选项导出为卡片子选项积木 XML，card 内留空字段交由运行时插件使用默认值
 ActionParser.prototype.buildChoiceCardXml = function (choice, textChoices, isMultiChoices, actionXml) {
   let card = choice.card || {};
+  let isPlainCard = card.plain === true || card.plain === 'true' ||
+    (card.max == null && card.value == null && card.cost == null && card.exp == null &&
+     (card.kind != null || card.tag != null || card.hint != null));
+  if (isPlainCard && !isMultiChoices && MotaActionBlocks['textCardContext']) {
+    let plainBaseArgs = [
+      choice.text != null ? String(choice.text) : '', choice.icon || '', card.kind || 'normal',
+      card.desc != null ? String(card.desc) : '', card.tag != null ? String(card.tag) : '',
+      card.hint != null ? String(card.hint) : '', card.hintIcon != null ? String(card.hintIcon) : '',
+      choice.need || '', choice.condition || ''
+    ];
+    return MotaActionFunctions.xmlText('textCardContext',
+      plainBaseArgs.concat([actionXml, textChoices]),
+      /* isShadow */false, /*comment*/ null, /*collapsed*/ choice._collapsed, /*disabled*/ choice._disabled);
+  }
   let cardKeys = [
     'name', 'value', 'max', 'cost', 'unlock', 'exp',
     'doneText', 'doneHint', 'availableText', 'availableHint',

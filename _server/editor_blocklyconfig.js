@@ -154,6 +154,16 @@ editor_blocklyconfig=(function(){
           {"text": "返回", "color": [153, 153, 153, 1], "action": [{"type": "continue", "n": 1}]}
         ]
       }]),
+      '<label text="通用文字卡片选项（纯文字卡片，可单独拖入任意「选项」积木混排）"></label>',
+      (MotaActionBlocks['textCardContext'] ? MotaActionBlocks['textCardContext'].xmlText() : ''),
+      MotaActionFunctions.actionParser.parseList([{
+        "type": "choices",
+        "text": "请选择",
+        "choices": [
+          {"text": "第一项", "card": {"plain": true}, "action": [{"type": "comment", "text": "第一项事件"}]},
+          {"text": "第二项", "card": {"plain": true}, "action": [{"type": "comment", "text": "第二项事件"}]}
+        ]
+      }]),
       '<label text="通用卡片商店（积木可直接拖拽编辑，商品条目可单独拖入）"></label>',
       cardShopToolboxXml({
         "type": "cardShop",
@@ -355,6 +365,26 @@ editor_blocklyconfig=(function(){
       MotaActionBlocks['evalString_e'].xmlText(),
     ],
     '常见事件模板':[
+      '<label text="通用卡片事件模板（纯文字卡片，只显示选项文字）"></label>',
+      MotaActionFunctions.actionParser.parseList([{
+        "type": "choices",
+        "text": "\\t[事件选择,trader]请做出你的选择",
+        "choices": [
+          {"text": "选项一：询问来意", "card": {"plain": true}, "action": [{"type": "text", "text": "在这里填写「询问来意」的对话或事件。"}]},
+          {"text": "选项二：查看详情", "card": {"plain": true}, "action": [{"type": "text", "text": "在这里填写「查看详情」的对话或事件。"}]},
+          {"text": "选项三：直接答应", "card": {"plain": true, "kind": "done"}, "action": [{"type": "comment", "text": "在这里填写选中后执行的事件"}]}
+        ]
+      }]),
+      '<label text="通用卡片事件模板（带描述、右侧标签与条件示例）"></label>',
+      MotaActionFunctions.actionParser.parseList([{
+        "type": "choices",
+        "text": "\\t[村民,man]你需要些什么帮助？\\n当前金币：\\\\i[money]${status:money}",
+        "choices": [
+          {"text": "打听消息", "icon": "man", "card": {"plain": true, "kind": "normal", "desc": "了解镇外最近的动静", "tag": "交谈"}, "action": [{"type": "text", "text": "村民：最近下水道里不太平，你一个人可得当心。"}]},
+          {"text": "请他帮忙", "icon": "yellowKey", "card": {"plain": true, "kind": "available", "desc": "消耗一把黄钥匙请他出手相助", "tag": "求助", "hint": "需黄钥匙×1"}, "need": "item:yellowKey>=1", "action": [{"type": "setValue", "name": "item:yellowKey", "operator": "-=", "value": "1"}, {"type": "comment", "text": "在这里填写请他帮忙后的事件"}]},
+          {"text": "暂时离开", "color": [153, 153, 153, 1], "action": [{"type": "comment", "text": "离开，不执行额外事件"}]}
+        ]
+      }]),
       '<label text="通用卡片商店模板（购买模式，仿装备商人）"></label>',
       cardShopToolboxXml({
         "type": "cardShop",

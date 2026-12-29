@@ -274,9 +274,12 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
                     return choice;
                 });
             }
-            return originDrawChoices.call(this, content, choices, width, ctx, multiChoices);
+            return originDrawChoices.apply(core.ui, arguments);
         };
-        core.drawChoices = core.ui.drawChoices;
+        // 保持与引擎 _forwardFunc 一致的绑定：通过 core.drawChoices 调用时 this 仍是 core.ui
+        core.drawChoices = function (content, choices, width, ctx, multiChoices) {
+            return core.ui.drawChoices.apply(core.ui, arguments);
+        };
 
         this.strike = {
             ensureTemplate: ensureTemplate
@@ -294,6 +297,9 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
      *   unlock      解锁条件表达式（可省略；为 false 时显示 lockText 与 lockHint）  
      *   exp         当前可用经验表达式（可省略，默认 core.status.hero.exp）  
      *   doneText / availableText / lockText / lockHint / noExpText  右侧状态标签文案（均有默认值）  
+     * 通用纯文字卡片（如可视化编辑器「文字卡片」积木）：传 `plain: true`（或不带 max/value/cost/exp 但给 kind/tag/hint）  
+     *   kind  配色（normal 默认淡蓝 / available 金 / done 绿 / noexp 灰白 / locked 暗灰），tag 右侧标签（留空不画胶囊），  
+     *   hint  标签旁提示，hintIcon 提示左侧小图标，desc 标题后灰字说明，pips 默认 false 不画进度格。  
      * 行高保持原生 32px、各卡片独占一行（不加 inline），点击、悬停、键盘、录像与商店快捷键全部走原生逻辑。  
      */
     "addPointCardUI": function () {
@@ -302,6 +308,8 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 
         /** 四种状态的配色：可加点 / 已投入满级 / 经验不足 / 未解锁 */
         const CARD_THEMES = {
+            /** normal 为通用文字卡片默认配色（淡蓝灰，不带加点/商店含义） */
+            "normal": { "bg": "rgba(150,185,255,0.09)", "border": "rgba(150,185,255,0.38)", "accent": "#A8C8FF", "pillBg": "rgba(150,185,255,0.18)", "name": "#FFFFFF", "hint": "#BFC9D9" },
             "available": { "bg": "rgba(255,215,0,0.12)", "border": "rgba(255,215,0,0.55)", "accent": "#FFD700", "pillBg": "rgba(255,215,0,0.18)", "name": "#FFFFFF", "hint": "#CCCCCC" },
             "done": { "bg": "rgba(144,238,144,0.08)", "border": "rgba(144,238,144,0.35)", "accent": "#90EE90", "pillBg": "rgba(144,238,144,0.14)", "name": "#FFFFFF", "hint": "#999999" },
             "noexp": { "bg": "rgba(255,255,255,0.03)", "border": "rgba(255,255,255,0.12)", "accent": "#8C8C8C", "pillBg": "rgba(255,255,255,0.05)", "name": "#AAAAAA", "hint": "#999999" },
@@ -356,6 +364,11 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
             let unlocked = card.unlock != null ? !!calExpr(card.unlock, true) : true;
             let exp = card.exp != null ? (Number(calExpr(card.exp, 0)) || 0) : (Number(calExpr("core.status.hero.exp", 0)) || 0);
             let pips = (card.pips != null && card.pips !== '') ? !!calExpr(card.pips, true) : true;
+            /** 通用纯文字卡片：显式 card.plain 或未给加点数值但给了 kind/tag/hint 时启用 */
+            let plainCard = card.plain === true || card.plain === 'true' ||
+                (card.max == null && card.value == null && card.cost == null && card.exp == null &&
+                 (card.kind != null || card.tag != null || card.hint != null));
+            if (plainCard && (card.pips == null || card.pips === '')) pips = false;
             let kind, tag, hint;
             if (!unlocked) {
                 kind = "locked";
@@ -374,8 +387,17 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
                 tag = card.availableText || "可加点";
                 hint = card.availableHint != null ? card.availableHint : (cost > 0 ? "消耗" + cost + "经验" : "");
             }
+            if (plainCard) {
+                kind = (card.kind != null && CARD_THEMES[card.kind]) ? String(card.kind) : 'normal';
+                tag = card.tag != null ? card.tag : '';
+                hint = card.hint != null ? card.hint : '';
+                // 原生 need 不满足时选项不可点，卡片同步弱化为灰白样式（保留自定义文案）
+                if (choice.need != null && choice.need !== '' && !calExpr(choice.need, true)) kind = 'noexp';
+            }
+            if (card.tag != null) tag = card.tag;
+            if (card.hint != null) hint = card.hint;
             return {
-                "theme": CARD_THEMES[kind],
+                "theme": CARD_THEMES[kind] || CARD_THEMES.normal,
                 "max": max,
                 "value": value,
                 "name": fmtCardText(card.name || choice.text || ""),
@@ -385,6 +407,16 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
                 "pips": pips,
                 "hintIcon": card.hintIcon ? String(card.hintIcon) : ""
             };
+        };
+
+        /** 文本超出可用宽度时截断并补省略号，避免长文字与右侧标签重叠 */
+        let fitCardText = function (uiObj, ctxName, text, font, maxWidth) {
+            text = String(text == null ? '' : text);
+            if (maxWidth <= 0) return "";
+            if (uiObj.calWidth(ctxName, text, font) <= maxWidth) return text;
+            let out = text;
+            while (out.length > 1 && uiObj.calWidth(ctxName, out + "…", font) > maxWidth) out = out.slice(0, -1);
+            return out.length > 1 ? out + "…" : "";
         };
 
         /** 绘制一张技能卡片；rect 即命中/布局矩形 */
@@ -408,11 +440,21 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
                 nameX = x + 37;
             }
 
+            // 右侧胶囊与提示预算宽度（仅用于左侧文字超宽截断，不影响右侧绘制变量）
+            let reserveW = 0;
+            if (info.tag) reserveW += uiObj.calWidth(ctxName, info.tag, uiObj._buildFont(12, true)) + 22;
+            if (info.hint) {
+                let hintBudgetW = uiObj.calWidth(ctxName, info.hint, uiObj._buildFont(12, false));
+                let budgetIcon = info.hintIcon ? uiObj._getDrawableIconInfo(info.hintIcon) : null;
+                reserveW += hintBudgetW + (budgetIcon && budgetIcon[0] ? 18 : 0) + 8;
+            }
+
             // 技能名（左侧）
             uiObj.setTextAlign(ctxName, "left");
             let nameFont = uiObj._buildFont(16, true);
-            let nameWidth = uiObj.calWidth(ctxName, info.name, nameFont);
-            uiObj.fillText(ctxName, info.name, nameX, y + 20, theme.name, nameFont);
+            let drawName = fitCardText(uiObj, ctxName, info.name, nameFont, x + w - 10 - reserveW - nameX - 12);
+            let nameWidth = uiObj.calWidth(ctxName, drawName, nameFont);
+            uiObj.fillText(ctxName, drawName, nameX, y + 20, theme.name, nameFont);
 
             // 进度格（已投入实心绿、未投入空心灰；card.pips 为 false 时隐藏）
             let leftEndX = nameX + nameWidth;
@@ -436,18 +478,25 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
             // 名称后的副标题（如装备属性说明）
             if (info.desc) {
                 let descFont = uiObj._buildFont(12, false);
-                uiObj.fillText(ctxName, info.desc, leftEndX + 12, y + 19, theme.hint, descFont);
-                leftEndX += 12 + uiObj.calWidth(ctxName, info.desc, descFont);
+                let drawDesc = fitCardText(uiObj, ctxName, info.desc, descFont, (x + w - 10 - reserveW) - (leftEndX + 12));
+                if (drawDesc) {
+                    uiObj.fillText(ctxName, drawDesc, leftEndX + 12, y + 19, theme.hint, descFont);
+                    leftEndX += 12 + uiObj.calWidth(ctxName, drawDesc, descFont);
+                }
             }
 
-            // 右侧状态胶囊
+            // 右侧状态胶囊（tag 为空时不画胶囊）
             let tagFont = uiObj._buildFont(12, true);
             let tagWidth = uiObj.calWidth(ctxName, info.tag, tagFont);
             let pillW = tagWidth + 14;
             let pillX = x + w - 10 - pillW;
-            uiObj.fillRoundRect(ctxName, pillX, y + 5, pillW, 18, 9, theme.pillBg);
-            uiObj.setTextAlign(ctxName, "center");
-            uiObj.fillText(ctxName, info.tag, pillX + pillW / 2, y + 18, theme.accent, tagFont);
+            if (info.tag) {
+                uiObj.fillRoundRect(ctxName, pillX, y + 5, pillW, 18, 9, theme.pillBg);
+                uiObj.setTextAlign(ctxName, "center");
+                uiObj.fillText(ctxName, info.tag, pillX + pillW / 2, y + 18, theme.accent, tagFont);
+            } else {
+                pillX = x + w - 2;
+            }
 
             // 状态说明（带可选小图标，整组右对齐贴在胶囊左侧）
             if (info.hint) {
