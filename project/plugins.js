@@ -3217,11 +3217,21 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 	// 将__enable置为false将关闭插件
 	var __enable = true;
 	// 魔防攻速之类的属性可以在这里加 ['atk', 'def', 'mdef', "strength"]
+	// 也可以在编辑器界面中通过“添加属性”按钮增减；界面上的增减结果会保存到 localStorage
 	var heroStatus = ['atk', 'def', 'mdef', 'hp' , "strength"];
 	// saveHero为true 将会把每次造塔测试时的角色数据存下来 否则会读取初始属性
 	// 用不着可以关了 节约缓存空间 (虽然根本没多少 还没一个存档大
 	// 也可以手动清理 控制台输入core.removeLocalStorage('editorHero')即可
 	var saveHero = true;
+	// 读取编辑器界面保存过的属性列表，没有保存过则使用上面的默认列表
+	// 如需恢复上面的默认列表，可在控制台执行 core.removeLocalStorage('editorHeroStatus')
+	let savedHeroStatus = core.getLocalStorage('editorHeroStatus', null);
+	if (Array.isArray(savedHeroStatus)) {
+		heroStatus.length = 0;
+		savedHeroStatus.forEach(function (status) {
+			if (typeof status == 'string' && status && heroStatus.indexOf(status) < 0) heroStatus.push(status);
+		});
+	}
 
 	// 下为具体实现 懒得写注释了 大概就是写HTML然后注册交互
 	if (!__enable || main.mode != 'editor') return;
@@ -3231,22 +3241,205 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 	editor.saveHero = saveHero;
 	editor._heroStatus = heroStatus;
 	editor.dom.mapEdit.appendChild(core.canvas.damage.canvas)
-	var HTML = "<input type='button' value='←'/><input type='button' value='↑'/><input type='button' value='↓'/><input type='button' value='→'/><input type='button' id='bigmapBtn' value='大地图'' style='margin-left: '5px'/>";
+	var HTML = "";
 
 	//if (heroStatus.length >= 4 && !editor.isMobile) editor.dom.mid2.style.top = 650 + 30 * (heroStatus.length - 3) + 'px';
-	heroStatus.forEach(function (status) {
-		var id = status + 'set',
-			id2 = status + 'add',
-			id3 = status + 'rec',
-			id4 = status + 'help';
-		HTML += "<br/><input type='text' size='15' id='" + id + "'><input type='button' id='" + id2 + "' value = '+'><input type='button' id='" + id3 + "' value = '-'><input type='button' value='?' id = '" + id4 + "'>"
-	});
-	document.getElementById('viewportButtons').innerHTML = HTML;
-	['set', 'add', 'rec', 'help'].forEach(function (e) {
-		heroStatus.forEach(function (status) {
-			editor.dom[status + e] = document.getElementById(status + e);
+	// 属性名中可能出现的 HTML 特殊字符进行转义
+	let escapeHeroStatusHTML = function (str) {
+		return (str == null ? '' : str + '')
+			.replace(/&/g, '&amp;')
+			.replace(/</g, '&lt;')
+			.replace(/>/g, '&gt;')
+			.replace(/"/g, '&quot;')
+			.replace(/'/g, '&#39;');
+	};
+	// 属性名需要能作为对象的属性名使用
+	let isValidHeroStatusName = function (name) {
+		return /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name);
+	};
+	// 输入中文名时，尝试通过 getStatusLabel 反查对应的属性键名
+	let findHeroStatusKeyByLabel = function (label) {
+		let keys = Object.keys(core.status.hero || {});
+		['name', 'lv', 'hpmax', 'hp', 'manamax', 'mana', 'atk', 'def', 'strength', 'mdef', 'money', 'exp', 'point', 'steps'].forEach(function (key) {
+			if (keys.indexOf(key) < 0) keys.push(key);
 		});
-	});
+		for (let i = 0; i < keys.length; i++) {
+			if (core.getStatusLabel(keys[i]) === label) return keys[i];
+		}
+		return null;
+	};
+	let saveHeroStatusList = function () {
+		core.setLocalStorage('editorHeroStatus', heroStatus);
+	};
+	// 根据属性是否存在来同步输入框：不存在时固定显示 N/A 并禁止编辑
+	let syncHeroStatusInput = function (status) {
+		let input = editor.dom[status + 'set'];
+		if (!input) return;
+		let exists = core.status.hero != null && core.isset(core.status.hero[status]);
+		if (exists) {
+			input.value = core.status.hero[status];
+			input.disabled = false;
+			if (editor.dom[status + 'add']) editor.dom[status + 'add'].disabled = false;
+			if (editor.dom[status + 'rec']) editor.dom[status + 'rec'].disabled = false;
+		} else {
+			input.value = 'N/A';
+			input.disabled = true;
+			if (editor.dom[status + 'add']) editor.dom[status + 'add'].disabled = true;
+			if (editor.dom[status + 'rec']) editor.dom[status + 'rec'].disabled = true;
+		}
+	};
+	let removeHeroStatus = function (status) {
+		let index = heroStatus.indexOf(status);
+		if (index < 0) return;
+		if (!confirm("确定要移除属性「" + core.getStatusLabel(status) + "」吗？")) return;
+		heroStatus.splice(index, 1);
+		saveHeroStatusList();
+		renderHeroStatusUI();
+		core.updateEditorDamage();
+	};
+	let renameHeroStatus = function (status) {
+		let input = prompt("请输入新的属性键名（当前：" + status + "）", status);
+		if (input == null) return;
+		let newStatus = input.trim();
+		if (newStatus === status) return;
+		if (!isValidHeroStatusName(newStatus)) {
+			let mappedStatus = findHeroStatusKeyByLabel(newStatus);
+			if (mappedStatus) newStatus = mappedStatus;
+			else {
+				alert("属性键名不合法，只能使用字母、数字、下划线和 $，且不能以数字开头");
+				return;
+			}
+		}
+		if (heroStatus.indexOf(newStatus) >= 0) {
+			alert("属性键「" + newStatus + "」已经存在");
+			return;
+		}
+		let index = heroStatus.indexOf(status);
+		if (index < 0) return;
+		heroStatus[index] = newStatus;
+		saveHeroStatusList();
+		renderHeroStatusUI();
+		core.updateEditorDamage();
+	};
+	let addHeroStatus = function () {
+		let input = prompt("请输入要新增的属性键名（英文，如 hp、atk、strength；插件会自动查找对应的中文名）");
+		if (input == null) return;
+		let status = input.trim();
+		if (!isValidHeroStatusName(status)) {
+			let mappedStatus = findHeroStatusKeyByLabel(status);
+			if (mappedStatus) status = mappedStatus;
+			else {
+				alert("属性键名不合法，只能使用字母、数字、下划线和 $，且不能以数字开头");
+				return;
+			}
+		}
+		if (heroStatus.indexOf(status) >= 0) {
+			alert("属性键「" + status + "」已经存在");
+			return;
+		}
+		heroStatus.push(status);
+		saveHeroStatusList();
+		renderHeroStatusUI();
+		core.updateEditorDamage();
+	};
+	let bindHeroStatusEvents = function (status) {
+		if (editor.dom[status + 'set']) {
+			editor.dom[status + 'set'].onchange = function () {
+				var status = this.id.slice(0, -3);
+				core.status.hero[status] = core.bignum(this.value, core.status.hero[status]);
+				core.updateEditorDamage();
+			}
+		}
+		if (editor.dom[status + 'add']) {
+			editor.dom[status + 'add'].onclick = function () {
+				var status = this.id.slice(0, -3);
+				core.status.hero[status] += editor.statusRatio;
+				core.updateEditorDamage();
+			}
+		}
+		if (editor.dom[status + 'rec']) {
+			editor.dom[status + 'rec'].onclick = function () {
+				var status = this.id.slice(0, -3);
+				core.status.hero[status] -= editor.statusRatio;
+				core.updateEditorDamage();
+			}
+		}
+		if (editor.dom[status + 'help']) {
+			editor.dom[status + 'help'].onclick = function () {
+				var status = this.id.slice(0, -4),
+					name = core.getStatusLabel(status);
+				var ratio = parseInt(prompt("当前属性:" + name + "\n现在的点击按钮变化值:" + editor.statusRatio + ",请输入按下一次+/-按钮的属性变化量,可以写4w 10.2e这种字母缩写"));
+				if (!core.isset(ratio)) {
+					printe('不合法的输入');
+					return;
+				}
+				editor.statusRatio = ratio;
+				core.setLocalStorage('statusRatio', ratio);
+			}
+		}
+		if (editor.dom[status + 'del']) {
+			editor.dom[status + 'del'].onclick = function () {
+				removeHeroStatus(status);
+			}
+		}
+		if (editor.dom[status + 'name']) {
+			editor.dom[status + 'name'].onclick = function () {
+				renameHeroStatus(status);
+			}
+		}
+	};
+	let getHeroStatusPanel = function () {
+		let panel = document.getElementById('heroStatusPanel');
+		if (!panel) {
+			panel = document.createElement('div');
+			panel.id = 'heroStatusPanel';
+			let viewportButtons = document.getElementById('viewportButtons');
+			viewportButtons.parentNode.insertBefore(panel, viewportButtons.nextSibling);
+		}
+		return panel;
+	};
+	let renderHeroStatusUI = function () {
+		HTML = "";
+		heroStatus.forEach(function (status) {
+			var id = status + 'set',
+				id2 = status + 'add',
+				id3 = status + 'rec',
+				id4 = status + 'help';
+			let id5 = status + 'del',
+				id6 = status + 'name';
+			HTML += "<div class='heroStatusRow' style='white-space:nowrap;margin-top:2px'>"
+				+ "<span id='" + id6 + "' class='heroStatusName' title='点击修改属性键名（当前：" + status + "）' style='display:inline-block;min-width:36px;font-size:12px;cursor:pointer'>"
+				+ escapeHeroStatusHTML(core.getStatusLabel(status)) + "</span>"
+				+ "<input type='text' size='8' id='" + id + "' style='width:74px'/>"
+				+ "<input type='button' id='" + id2 + "' value='+' style='padding:0 4px;font-size:12px'/>"
+				+ "<input type='button' id='" + id3 + "' value='-' style='padding:0 4px;font-size:12px'/>"
+				+ "<input type='button' value='?' id='" + id4 + "' style='padding:0 4px;font-size:12px'/>"
+				+ "<input type='button' id='" + id5 + "' value='×' title='移除属性' style='padding:0 4px;font-size:12px'/>"
+				+ "</div>";
+		});
+		HTML += "<div style='margin-top:2px'><input type='button' id='heroStatusAddBtn' value='添加属性'/></div>";
+		let panel = getHeroStatusPanel();
+		panel.innerHTML = HTML;
+		['set', 'add', 'rec', 'help'].forEach(function (e) {
+			heroStatus.forEach(function (status) {
+				editor.dom[status + e] = document.getElementById(status + e);
+			});
+		});
+		heroStatus.forEach(function (status) {
+			editor.dom[status + 'del'] = document.getElementById(status + 'del');
+			editor.dom[status + 'name'] = document.getElementById(status + 'name');
+			bindHeroStatusEvents(status);
+			syncHeroStatusInput(status);
+		});
+		let addButton = document.getElementById('heroStatusAddBtn');
+		if (addButton) addButton.onclick = function () { addHeroStatus(); };
+		// 多出“添加属性”这一行，mid2 需要再下移一行避免与左侧工具区重叠
+		if (!editor.isMobile) {
+			if (heroStatus.length >= 3) editor.dom.mid2.style.top = 650 + 30 * (heroStatus.length - 2) + 'px';
+			else editor.dom.mid2.style.top = '';
+		}
+	};
+	renderHeroStatusUI();
 	var _hasItem = core.items.hasItem;
 	core.items.hasItem = function (itemId) {
 		if (itemId == 'book' && main.mode == 'editor') return true;
@@ -3375,7 +3568,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 	this.updateEditorDamage = function (noSave) {
 		core.updateDamage();
 		heroStatus.forEach(function (status) {
-			editor.dom[status + 'set'].value = core.status.hero[status];
+			syncHeroStatusInput(status);
 		});
 		if (!noSave && editor.saveHero) core.setLocalStorage('editorHero', core.status.hero);
 	}
@@ -3389,32 +3582,7 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			if (editorHero && saveHero) core.status.hero = editorHero;
 			else core.removeLocalStorage('editorHero');
 			editor._heroStatus.forEach(function (e) {
-				editor.dom[e + 'set'].onchange = function () {
-					var status = this.id.slice(0, -3);
-					core.status.hero[status] = core.bignum(this.value, core.status.hero[status]);
-					core.updateEditorDamage();
-				}
-				editor.dom[e + 'add'].onclick = function () {
-					var status = this.id.slice(0, -3);
-					core.status.hero[status] += editor.statusRatio;
-					core.updateEditorDamage();
-				}
-				editor.dom[e + 'rec'].onclick = function () {
-					var status = this.id.slice(0, -3);
-					core.status.hero[status] -= editor.statusRatio;
-					core.updateEditorDamage();
-				}
-				editor.dom[e + 'help'].onclick = function () {
-					var status = this.id.slice(0, -4),
-						name = core.getStatusLabel(status);
-					var ratio = parseInt(prompt("当前属性:" + name + "\n现在的点击按钮变化值:" + editor.statusRatio + ",请输入按下一次+/-按钮的属性变化量,可以写4w 10.2e这种字母缩写"));
-					if (!core.isset(ratio)) {
-						printe('不合法的输入');
-						return;
-					}
-					editor.statusRatio = ratio;
-					core.setLocalStorage('statusRatio', ratio);
-				}
+				bindHeroStatusEvents(e);
 			});
 			var _updateMap = editor.updateMap;
 			editor.updateMap = function () {
