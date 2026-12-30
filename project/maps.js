@@ -265,6 +265,7 @@ var maps_90f36752_8815_4be8_b32b_d7fad1d0542e =
 	"40129": {"cls":"tileset","id":"X40129","canPass":false,"cannotOut":[]},
 	"40134": {"cls":"tileset","id":"X40134","canPass":false},
 	"60000": {"cls":"tileset","id":"X60000","canPass":true},
+	"100084": {"cls":"tileset","id":"X100084","canPass":true},
 	"100087": {"cls":"tileset","id":"X100087","canPass":true},
 	"110106": {"cls":"tileset","id":"X110106","canPass":true},
 	"110107": {"cls":"tileset","id":"X110107","canPass":true},

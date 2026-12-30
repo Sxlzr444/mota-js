@@ -3216,8 +3216,8 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 	/////// 用户设置 ///////
 	// 将__enable置为false将关闭插件
 	var __enable = true;
-	// 魔防攻速之类的属性可以在这里加 ['atk', 'def', 'mdef']
-	var heroStatus = ['atk', 'def', 'mdef', 'hp'];
+	// 魔防攻速之类的属性可以在这里加 ['atk', 'def', 'mdef', "strength"]
+	var heroStatus = ['atk', 'def', 'mdef', 'hp' , "strength"];
 	// saveHero为true 将会把每次造塔测试时的角色数据存下来 否则会读取初始属性
 	// 用不着可以关了 节约缓存空间 (虽然根本没多少 还没一个存档大
 	// 也可以手动清理 控制台输入core.removeLocalStorage('editorHero')即可
