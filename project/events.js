@@ -715,6 +715,13 @@ var events_c12a15a8_c380_4b28_8144_256cba95f760 =
 						"price": "5",
 						"icon": "shield0",
 						"num": "1"
+					},
+					{
+						"item": "futsuuShoe",
+						"name": "普通鞋",
+						"price": "2",
+						"icon": "futsuuShoe",
+						"num": "1"
 					}
 				]
 			}

@@ -31,7 +31,13 @@ var data_a1e2fb4a_e986_4524_b0da_9b7ba7c0874d =
 			"MH9",
 			"WuguanField",
 			"MH10",
-			"MH11"
+			"MH11",
+			"MH12",
+			"MH13",
+			"MH14",
+			"MH15",
+			"MH16",
+			"MH17"
 		],
 		"floorPartitions": [],
 		"images": [

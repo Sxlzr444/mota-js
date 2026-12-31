@@ -3,7 +3,7 @@ var enemys_fcae963b_31c9_42b4_b48c_bb48d09f3f80 =
 	"greenSlime": {"name":"绿头怪","hp":35,"atk":15,"def":0,"money":0,"exp":0,"point":0,"special":0},
 	"redSlime": {"name":"红头怪","hp":70,"atk":28,"def":5,"money":0,"exp":0,"point":0,"special":[],"value":10},
 	"blackSlime": {"name":"青头怪","hp":250,"atk":36,"def":15,"money":0,"exp":0,"point":0,"special":0},
-	"slimelord": {"name":"怪王","hp":100,"atk":120,"def":0,"money":10,"exp":0,"point":0,"special":[1,9]},
+	"slimelord": {"name":"怪王","hp":155,"atk":92,"def":63,"money":10,"exp":0,"point":0,"special":[]},
 	"bat": {"name":"小蝙蝠","hp":50,"atk":75,"def":1,"money":0,"exp":0,"point":0,"special":[1]},
 	"bigBat": {"name":"大蝙蝠","hp":130,"atk":150,"def":12,"money":0,"exp":0,"point":0,"special":[1]},
 	"redBat": {"name":"吸血蝙蝠","hp":155,"atk":170,"def":15,"money":0,"exp":0,"point":0,"special":[1,5004]},
@@ -17,7 +17,7 @@ var enemys_fcae963b_31c9_42b4_b48c_bb48d09f3f80 =
 	"redPriest": {"name":"血法师","hp":220,"atk":50,"def":0,"money":0,"exp":0,"point":0,"special":0},
 	"brownWizard": {"name":"初级巫师","hp":100,"atk":120,"def":0,"money":16,"exp":0,"point":0,"special":15,"value":100,"range":2},
 	"redWizard": {"name":"高级巫师","hp":500,"atk":220,"def":190,"money":160,"exp":0,"point":0,"special":[5002,11001],"value":200,"zoneSquare":true,"tax":5,"costValueForMultiStrikes":10},
-	"swordsman": {"name":"双手剑士","hp":80,"atk":175,"def":45,"money":6,"exp":0,"point":0,"special":4},
+	"swordsman": {"name":"巴尔鲁剑客","hp":90,"atk":300,"def":50,"money":6,"exp":0,"point":0,"special":4},
 	"soldier": {"name":"冥战士","hp":0,"atk":0,"def":0,"money":0,"exp":0,"point":0,"special":0},
 	"yellowKnight": {"name":"城门守卫","hp":52794,"atk":59645,"def":54826,"money":100,"exp":0,"point":0,"special":[]},
 	"redKnight": {"name":"红骑士","hp":500,"atk":200,"def":50,"money":0,"exp":0,"point":0,"special":[7]},
@@ -62,7 +62,7 @@ var enemys_fcae963b_31c9_42b4_b48c_bb48d09f3f80 =
 	"blademaster": {"name":"剑圣","hp":0,"atk":0,"def":0,"money":0,"exp":0,"point":0,"special":0},
 	"evilFairy": {"name":"黑暗仙子","hp":0,"atk":0,"def":0,"money":0,"exp":0,"point":0,"special":0},
 	"greenKnight": {"name":"强盾骑士","hp":0,"atk":0,"def":0,"money":0,"exp":0,"point":0,"special":0},
-	"bowman": {"name":"巴尔鲁弓兵","hp":166,"atk":90,"def":54,"money":0,"exp":0,"point":0,"special":[5007],"value":20},
+	"bowman": {"name":"巴尔鲁弓手","hp":166,"atk":90,"def":54,"money":0,"exp":0,"point":0,"special":[5007],"value":20},
 	"watcherSlime": {"name":"邪眼怪","hp":0,"atk":0,"def":0,"money":0,"exp":0,"point":0,"special":0},
 	"devilKnight": {"name":"恶灵骑士","hp":150,"atk":100,"def":50,"money":0,"exp":0,"point":0,"special":[1,5,7,8]},
 	"grayPriest": {"name":"混沌法师","hp":0,"atk":0,"def":0,"money":0,"exp":0,"point":0,"special":0},
@@ -87,5 +87,7 @@ var enemys_fcae963b_31c9_42b4_b48c_bb48d09f3f80 =
 	"arrowGuard": {"name":"持弓镖人","hp":120,"atk":175,"def":0,"money":25,"exp":0,"point":0,"special":[5007],"faceIds":null,"value":60},
 	"DireGuard": {"name":"带盾镖人","hp":250,"atk":40,"def":20,"money":25,"exp":0,"point":0,"special":[5005],"faceIds":null,"value":60},
 	"monoHomo": {"name":"巴尔鲁喽啰","hp":300,"atk":80,"def":50,"money":0,"exp":0,"point":0,"special":[]},
-	"glueMonAkbar": {"name":"大型胶质怪","hp":210,"atk":68,"def":25,"money":0,"exp":0,"point":0,"special":[5005],"value":65}
+	"glueMonAkbar": {"name":"大型胶质怪","hp":210,"atk":68,"def":25,"money":0,"exp":0,"point":0,"special":[5005],"value":65},
+	"Scout826": {"name":"巴尔鲁斥候","hp":210,"atk":116,"def":10,"money":0,"exp":0,"point":0,"special":[1,5002],"costValueForMultiStrikes":10},
+	"E360": {"name":"巴尔鲁打手","hp":400,"atk":120,"def":50,"money":0,"exp":0,"point":0,"special":[]}
 }

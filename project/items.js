@@ -641,5 +641,19 @@ var items_296f5d02_12fd_4166_a7c1_b5e830c9ee3a =
 		"name": "撕碎的信",
 		"canUseItemEffect": "true",
 		"text": "一封被撕碎的信，辨认不出内容，已毫无意义。"
+	},
+	"ashigaruShoe": {
+		"cls": "equips",
+		"name": "斥候鞋",
+		"canUseItemEffect": "true",
+		"equip": {
+			"type": 2,
+			"value": {
+				"strength": 10,
+				"mdef": 8,
+				"def": 6
+			},
+			"percentage": {}
+		}
 	}
 }

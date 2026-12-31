@@ -204,7 +204,9 @@ var icons_4665ee12_3a1f_44a4_bea3_0fccba634dc1 =
 		"mirrorVat": 74,
 		"glueMon": 75,
 		"monoHomo": 76,
-		"glueMonAkbar": 77
+		"glueMonAkbar": 77,
+		"Scout826": 78,
+		"E360": 79
 	},
 	"enemy48": {
 		"angel": 0,
@@ -289,7 +291,8 @@ var icons_4665ee12_3a1f_44a4_bea3_0fccba634dc1 =
 		"teddyBear": 67,
 		"letter": 68,
 		"bloodDrop": 69,
-		"letterDestoryed": 70
+		"letterDestoryed": 70,
+		"ashigaruShoe": 71
 	},
 	"autotile": {
 		"autotile": 0,

@@ -2,7 +2,7 @@ main.floors.MH11=
 {
     "floorId": "MH11",
     "title": "下水道 11 层",
-    "name": "下水道 10 层",
+    "name": "下水道 11 层",
     "width": 13,
     "height": 13,
     "canFlyTo": true,
@@ -132,6 +132,13 @@ main.floors.MH11=
             "loc": [
                 5,
                 12
+            ]
+        },
+        "0,11": {
+            "floorId": "MH12",
+            "loc": [
+                12,
+                11
             ]
         }
     },

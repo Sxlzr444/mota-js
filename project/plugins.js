@@ -3271,22 +3271,26 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 	let saveHeroStatusList = function () {
 		core.setLocalStorage('editorHeroStatus', heroStatus);
 	};
-	// 根据属性是否存在来同步输入框：不存在时固定显示 N/A 并禁止编辑
+	// 解析并校验输入的数值：仅接受整数/小数以及 w/e/z/j/g 大字缩写（如 4w、10.2e、6e80）
+	// 拒绝空串、NaN、Infinity、undefined、null、带引号的字符串等非法内容；不合法返回 null
+	let parseHeroStatusValue = function (raw) {
+		if (typeof raw != 'string') return null;
+		let str = raw.trim();
+		if (!str) return null;
+		if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[wezjg]\d*)*$/.test(str)) return null;
+		let value = core.bignum(str, NaN);
+		if (typeof value != 'number' || !isFinite(value)) return null;
+		return value;
+	};
+	// 同步输入框：属性不存在时显示 N/A，但保持可编辑（允许直接输入数值进行设置）
 	let syncHeroStatusInput = function (status) {
 		let input = editor.dom[status + 'set'];
 		if (!input) return;
 		let exists = core.status.hero != null && core.isset(core.status.hero[status]);
-		if (exists) {
-			input.value = core.status.hero[status];
-			input.disabled = false;
-			if (editor.dom[status + 'add']) editor.dom[status + 'add'].disabled = false;
-			if (editor.dom[status + 'rec']) editor.dom[status + 'rec'].disabled = false;
-		} else {
-			input.value = 'N/A';
-			input.disabled = true;
-			if (editor.dom[status + 'add']) editor.dom[status + 'add'].disabled = true;
-			if (editor.dom[status + 'rec']) editor.dom[status + 'rec'].disabled = true;
-		}
+		input.value = exists ? core.status.hero[status] : 'N/A';
+		input.disabled = false;
+		if (editor.dom[status + 'add']) editor.dom[status + 'add'].disabled = false;
+		if (editor.dom[status + 'rec']) editor.dom[status + 'rec'].disabled = false;
 	};
 	let removeHeroStatus = function (status) {
 		let index = heroStatus.indexOf(status);
@@ -3344,23 +3348,35 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 	};
 	let bindHeroStatusEvents = function (status) {
 		if (editor.dom[status + 'set']) {
+			// N/A 状态下聚焦时全选，方便直接输入新数值
+			editor.dom[status + 'set'].onfocus = function () {
+				if (this.value === 'N/A') this.select();
+			};
 			editor.dom[status + 'set'].onchange = function () {
 				var status = this.id.slice(0, -3);
-				core.status.hero[status] = core.bignum(this.value, core.status.hero[status]);
+				var value = parseHeroStatusValue(this.value);
+				if (value === null) {
+					alert('不合法的输入！请输入合法的数值（如 123、4w、10.2e、6e80）');
+					syncHeroStatusInput(status);
+					return;
+				}
+				core.status.hero[status] = value;
 				core.updateEditorDamage();
 			}
 		}
 		if (editor.dom[status + 'add']) {
 			editor.dom[status + 'add'].onclick = function () {
 				var status = this.id.slice(0, -3);
-				core.status.hero[status] += editor.statusRatio;
+				var cur = core.isset(core.status.hero[status]) ? core.status.hero[status] : 0;
+				core.status.hero[status] = cur + editor.statusRatio;
 				core.updateEditorDamage();
 			}
 		}
 		if (editor.dom[status + 'rec']) {
 			editor.dom[status + 'rec'].onclick = function () {
 				var status = this.id.slice(0, -3);
-				core.status.hero[status] -= editor.statusRatio;
+				var cur = core.isset(core.status.hero[status]) ? core.status.hero[status] : 0;
+				core.status.hero[status] = cur - editor.statusRatio;
 				core.updateEditorDamage();
 			}
 		}
@@ -3368,9 +3384,11 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
 			editor.dom[status + 'help'].onclick = function () {
 				var status = this.id.slice(0, -4),
 					name = core.getStatusLabel(status);
-				var ratio = parseInt(prompt("当前属性:" + name + "\n现在的点击按钮变化值:" + editor.statusRatio + ",请输入按下一次+/-按钮的属性变化量,可以写4w 10.2e这种字母缩写"));
-				if (!core.isset(ratio)) {
-					printe('不合法的输入');
+				var input = prompt("当前属性:" + name + "\n现在的点击按钮变化值:" + editor.statusRatio + ",请输入按下一次+/-按钮的属性变化量,可以写4w 10.2e这种字母缩写");
+				if (input == null) return;
+				var ratio = parseHeroStatusValue(input);
+				if (ratio === null) {
+					alert('不合法的输入！请输入合法的数值（如 4w、10.2e、6e80）');
 					return;
 				}
 				editor.statusRatio = ratio;
