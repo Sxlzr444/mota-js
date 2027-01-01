@@ -763,11 +763,16 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
             if (data.showExit !== false) {
                 let exitAction = Array.isArray(data.exitAction) ? core.clone(data.exitAction) : [];
                 exitAction.push({ "type": "break", "n": 1 });
-                choices.push({
+                let exitChoice = {
                     "text": exitText,
                     "color": [153, 153, 153, 1],
                     "action": exitAction
-                });
+                };
+                if (loop) {
+                    // 标记循环商店的退出项：回放缺省选择时据此自动退出
+                    exitChoice._cardShopLoopExit = true;
+                }
+                choices.push(exitChoice);
             }
 
             let title = data.text != null ? String(data.text) : '商店';
@@ -794,6 +799,59 @@ var plugins_bb40132b_638b_4a9f_b028_d3fe47acc8d1 =
                 core.doAction();
             });
         }
+
+        /**
+         * 循环商店回放兼容：
+         * 旧录像购买后可能直接接着别的操作，没有记录“退出商店”的 choices。
+         * 此时若当前 choices 是 cardShop 生成的循环商店，自动补选带 _cardShopLoopExit 标记的退出项，
+         * 并把原本的下一条录像动作留在队列里继续播放；只在回放缺省选择时生效。
+         */
+        let patchCardShopReplayExit = function () {
+            if (!core.events || !core.events._action_choices) return;
+            if (core.events._cardShopReplayPatched) return;
+            core.events._cardShopReplayPatched = true;
+
+            let originActionChoices = core.events._action_choices;
+            core.events._action_choices = function (data, x, y, prefix) {
+                if (core.isReplaying() && data && Array.isArray(data.choices)) {
+                    // 与引擎一致：下一条录像不是有效选择动作时，视为“回放缺省选择”
+                    let next = core.status.replay.toReplay[0];
+                    let hasChoiceAction = typeof next === 'string'
+                        && next.indexOf('choices:') === 0
+                        && !(next === 'choices:none' && !data.timeout);
+                    if (!hasChoiceAction) {
+                        // 按引擎相同规则过滤条件，找到循环商店退出项在当前 choices 中的索引
+                        let exitIndex = -1;
+                        let visibleIndex = 0;
+                        for (let i = 0; i < data.choices.length; i++) {
+                            let choice = data.choices[i];
+                            if (choice == null || choice._disabled) continue;
+                            if (choice.condition != null && choice.condition !== '') {
+                                let visible = true;
+                                try { visible = core.calValue(choice.condition, prefix); } catch (e) { visible = true; }
+                                if (!visible) continue;
+                            }
+                            if (choice._cardShopLoopExit) {
+                                exitIndex = visibleIndex;
+                                break;
+                            }
+                            visibleIndex++;
+                        }
+                        if (exitIndex >= 0) {
+                            // 补一条只用于本次回放的退出选择，后续正常走引擎的 choices 回放流程
+                            let autoExitAction = 'choices:' + exitIndex;
+                            core.status.replay.toReplay.unshift(autoExitAction);
+                            // 同步补进 totalList，避免回放结束时因自动退出项导致“记录不一致”
+                            if (Array.isArray(core.status.replay.totalList)) {
+                                core.status.replay.totalList.splice(core.status.route.length, 0, autoExitAction);
+                            }
+                        }
+                    }
+                }
+                return originActionChoices.apply(this, arguments);
+            };
+        };
+        patchCardShopReplayExit();
 
         this.addPointCardUI = {
             /** 判断选项是否含卡片项 */
